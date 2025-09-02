@@ -61,16 +61,18 @@ public interface IssuedBookRepo extends JpaRepository<IssuedBook, Long> {
     List<IssuedBook> findByDueDateBeforeAndReturnedFalse(LocalDateTime now);
 
 */
-	@Query("SELECT COUNT(i) FROM IssuedBook i WHERE i.student.id = :studentId AND i.returned = false")
+	List<IssuedBook> findByStudentIdAndReturnedFalse(Long studentId);
+
+    @Query("select count(i) from IssuedBook i where i.student.id = :studentId and i.returned = false")
     long countOpenIssues(@Param("studentId") Long studentId);
 
-    @Query("SELECT COUNT(i) FROM IssuedBook i " +
-           "WHERE i.student.id = :studentId AND i.returned = false AND i.dueDate < :today")
+    @Query("select count(i) from IssuedBook i " +
+           "where i.student.id = :studentId and i.returned = false and i.dueDate < :today")
     long countOverdue(@Param("studentId") Long studentId,
                       @Param("today") LocalDateTime today);
 
-    @Query("SELECT COUNT(i) FROM IssuedBook i " +
-           "WHERE i.student.id = :studentId AND i.returned = false AND i.dueDate BETWEEN :today AND :soon")
+    @Query("select count(i) from IssuedBook i " +
+           "where i.student.id = :studentId and i.returned = false and i.dueDate between :today and :soon")
     long countDueSoon(@Param("studentId") Long studentId,
                       @Param("today") LocalDateTime today,
                       @Param("soon") LocalDateTime soon);
@@ -78,44 +80,55 @@ public interface IssuedBookRepo extends JpaRepository<IssuedBook, Long> {
     boolean existsByStudentIdAndBookBookIdAndReturnedFalse(Long studentId, Long bookId);
 
     int countByStudentId(Long studentId);
-
     int countByStudentIdAndReturnedTrue(Long studentId);
 
-    List<IssuedBook> findByStudentIdAndReturnedFalse(Long studentId);
-
-    @Query("SELECT COUNT(i) FROM IssuedBook i " +
-           "WHERE i.student.id = :studentId AND i.returned = false AND i.dueDate < CURRENT_TIMESTAMP")
-    long countOverdue(@Param("studentId") Long studentId);
-
-
-    // --- Librarian dashboard queries ---
-
+    @Query("SELECT ib FROM IssuedBook ib WHERE ib.dueDate < :now AND ib.returned = false")
+    List<IssuedBook> findByDueDateBeforeAndReturnedFalse(@Param("now") LocalDateTime now);
+	
+	
+    //for total issue books in librarian dashboard
     @Query("SELECT COUNT(i) FROM IssuedBook i")
     long countIssuedBooks();
-
-    // ✅ Portable way: between start and end of day
-    @Query("SELECT COUNT(b) FROM IssuedBook b WHERE b.issueDate BETWEEN :start AND :end")
-    long countIssuedToday(@Param("start") LocalDateTime start,
-                          @Param("end") LocalDateTime end);
+	
+    @Query("SELECT COUNT(i) FROM IssuedBook i WHERE DATE(i.issueDate) = CURRENT_DATE")
+    long countIssuedToday();
 
     @Query("SELECT COUNT(i) FROM IssuedBook i WHERE i.issueDate BETWEEN :start AND :end")
     long countIssuedBetween(@Param("start") LocalDateTime start,
                             @Param("end") LocalDateTime end);
 
-    @Query("SELECT COUNT(i) FROM IssuedBook i WHERE i.returnDate BETWEEN :start AND :end AND i.returned = true")
-    long countReturnedToday(@Param("start") LocalDateTime start,
-                            @Param("end") LocalDateTime end);
+	
+	
+	
+	
+ // Count books issued today show on librarian Dashboard 
+    @Query("SELECT COUNT(i) FROM IssuedBook i WHERE DATE(i.issueDate) = :today")
+    long countIssuedToday(@Param("today") LocalDate today);
 
+    //  Count books returned today show on librarian Dashboard
+    @Query("SELECT COUNT(i) FROM IssuedBook i WHERE DATE(i.returnDate) = :today AND i.returned = true")
+    long countReturnedToday(@Param("today") LocalDate today);
+	
+	
+    
+    
+    //active loans
     long countByReturnedFalse();
-
+    
+    long countByStudentIdAndReturnedFalse(Long studentId);
+    @Query("select count(i) from IssuedBook i " +
+           "where i.student.id = :studentId and i.returned = false and i.dueDate < CURRENT_TIMESTAMP")
+    long countOverdue(@Param("studentId") Long studentId);
+    
+	
+    
+    
+    
+    //activity Books Returned
     long countByReturnedTrue();
-
-
-    // --- Other helpers ---
-
-    @Query("SELECT ib FROM IssuedBook ib WHERE ib.dueDate < :now AND ib.returned = false")
-    List<IssuedBook> findByDueDateBeforeAndReturnedFalse(@Param("now") LocalDateTime now);
-
+    
+    
+    //for deleting book parmanantly from Book db and issued db
     void deleteByBook(BooksEntity book);
 
 

@@ -14,7 +14,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.util.List;
 
 @Service
@@ -176,11 +175,8 @@ public class BorrowService {
     
     //for showing books issued rate increase and dicrease
     public long getIssuedToday() {
-    LocalDate today = LocalDate.now();
-    LocalDateTime start = today.atStartOfDay();
-    LocalDateTime end = today.atTime(LocalTime.MAX);
-    return issuedBookRepo.countIssuedToday(start, end);
-}
+        return issuedBookRepo.countIssuedToday();
+    }
 
     public long getIssuedYesterday() {
     	LocalDate yesterday = LocalDate.now().minusDays(1);
@@ -193,10 +189,7 @@ public class BorrowService {
 
   //Count Issued today show on librarian Dashboard
     public long getTodaysIssues() {
-        LocalDate today = LocalDate.now();
-        LocalDateTime start = today.atStartOfDay();
-        LocalDateTime end = today.atTime(LocalTime.MAX);
-        return issuedBookRepo.countIssuedToday(start, end);
+        return issuedBookRepo.countIssuedToday(LocalDate.now());
     }
 
     //Count returns today show on librarian Dashboard
