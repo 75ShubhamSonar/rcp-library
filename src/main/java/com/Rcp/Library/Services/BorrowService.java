@@ -193,9 +193,9 @@ public class BorrowService {
     // }
 
     //Count returns today show on librarian Dashboard
-    public long getTodaysReturns() {
-        return issuedBookRepo.countReturnedToday(LocalDate.now());
-    }
+    // public long getTodaysReturns() {
+    //     return issuedBookRepo.countReturnedToday(LocalDate.now());
+    // }
     
     //for showing all books return in Activity
     
