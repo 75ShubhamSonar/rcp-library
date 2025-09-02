@@ -119,15 +119,15 @@ public  String library(Model model, HttpSession session) {
     //for showing  total books issued and increment,booksIssued,issuedChange,todaysIssues,todaysReturns in overview tab
     long totalIssued = borrowService.getTotalIssuedBooks();
     long issuedYesterday = borrowService.getIssuedYesterday();
-    long todaysIssues = borrowService.getTodaysIssues();
-    long todaysReturns = borrowService.getTodaysReturns();
+    //long todaysIssues = borrowService.getTodaysIssues();
+    //long todaysReturns = borrowService.getTodaysReturns();
     
     
     
     model.addAttribute("booksIssued", totalIssued);
     model.addAttribute("issuedChange", issuedYesterday);
-    model.addAttribute("todaysIssues", todaysIssues);
-    model.addAttribute("todaysReturns", todaysReturns);
+    //model.addAttribute("todaysIssues", todaysIssues);
+    //model.addAttribute("todaysReturns", todaysReturns);
     
     
     
