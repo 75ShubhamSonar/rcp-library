@@ -176,8 +176,11 @@ public class BorrowService {
     
     //for showing books issued rate increase and dicrease
     public long getIssuedToday() {
-        return issuedBookRepo.countIssuedToday();
-    }
+    LocalDate today = LocalDate.now();
+    LocalDateTime start = today.atStartOfDay();
+    LocalDateTime end = today.atTime(LocalTime.MAX);
+    return issuedBookRepo.countIssuedToday(start, end);
+}
 
     public long getIssuedYesterday() {
     	LocalDate yesterday = LocalDate.now().minusDays(1);
