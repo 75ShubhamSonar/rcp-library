@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Library- Register</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #fdfbfb, #ebedee);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .card {
+      background-color: #ffffff;
+      padding: 40px 30px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .card h2 {
+      margin-bottom: 30px;
+      text-align: left;
+      font-size: 24px;
+      font-weight: bold;
+      color: #333;
+      border-left: 4px solid #0077ff;
+      padding-left: 12px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: #555;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 15px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      transition: border-color 0.3s ease;
+      background-color: #fafafa;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #0077ff;
+      outline: none;
+      background-color: #fff;
+    }
+
+    .btn {
+      width: 100%;
+      background-color: #0077ff;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .btn:hover {
+      background-color: #005dc5;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Account Registration</h2>
+    <form id="registerForm" action="Register" method="post">
+      <div class="form-group">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" name="name" required />
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" required />
+      </div>
+
+      <div class="form-group">
+        <label for="role">Select Role</label>
+        <select id="role" name="role" onchange="toggleAdminField()" required>
+          <option value="">-- Choose Role --</option>
+          <option value="student">Student</option>
+          <option value="librarian">Librarian</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="password">Create Password</label>
+        <input type="password" id="password" name="password" required />
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">Confirm Password</label>
+        <input type="password" id="confirmPassword" name="confirmPassword" required />
+      </div>
+   <div class="form-group hidden" id="adminPasswordGroup">
+        <label for="adminPassword">Admin Password</label>
+        <input type="password" id="adminPassword" name="adminPassword" />
+      </div>
+      <button type="submit" class="btn">Register</button>
+    </form>
+  </div>
+
+  <script>
+    function toggleAdminField() {
+      const role = document.getElementById('role').value;
+      const adminField = document.getElementById('adminPasswordGroup');
+      adminField.classList.toggle('hidden', role !== 'librarian');
+    }
+  </script>
+</body>
+</html>

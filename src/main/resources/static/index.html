@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="https://www.thymeleaf.com">
+<head>
+  <meta charset="UTF-8" />
+ 
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title> Login</title>
+  <style>
+  /* Reset & Base */
+* {
+  box-sizing: border-box;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: linear-gradient(145deg, #c3dafe, #e0f2fe);
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.wrapper {
+  backdrop-filter: blur(12px);
+  padding: 20px;
+}
+
+/* Card Container */
+.login-card {
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 20px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+  padding: 40px 30px;
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+}
+
+/* Logo */
+.logo {
+  font-size: 48px;
+  color: #3b82f6;
+  margin-bottom: 10px;
+}
+
+/* Title & Tagline */
+h1 {
+  margin: 0;
+  font-size: 26px;
+  color: #1e3a8a;
+}
+
+.tagline {
+  font-size: 14px;
+  color: #6b7280;
+  margin-bottom: 25px;
+}
+
+/* Role Toggle */
+.role-toggle {
+  background: #e5e7eb;
+  padding: 5px;
+  border-radius: 50px;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 25px;
+}
+
+.role {
+  flex: 1;
+  padding: 10px 0;
+  border-radius: 50px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.3s;
+  color: #374151;
+}
+
+.role.active {
+  background: #3b82f6;
+  color: white;
+}
+
+/* Form */
+form {
+  text-align: left;
+}
+
+label {
+  display: block;
+  margin: 10px 0 5px;
+  font-weight: 500;
+  color: #1f2937;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  margin-bottom: 15px;
+  transition: 0.3s;
+}
+
+input:focus {
+  border-color: #3b82f6;
+  outline: none;
+}
+
+/* Button */
+button {
+  width: 100%;
+  padding: 12px;
+  background: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #2563eb;
+}
+  
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="login-card">
+      <div class="logo">&#128214;</div>
+      <h1>Login</h1>
+      <p class="tagline">online Library</p>
+
+      <div class="role-toggle">
+        <span id="studentBtn" class="role active">Student</span>
+        <span id="LibrarianBtn" class="role">Librarian</span>
+      </div>
+
+      <form id="loginForm" action="login" method="post">
+        <label id="emailLabel">Student ID / Email</label>
+        <input type="email" id="email" name="email" placeholder="student@school.edu" required />
+
+        <label id="passwordLabel">Password</label>
+        <input type="password" id="password" name="password" placeholder="Student password" required />
+
+        <button type="submit" id="submitBtn">Sign in as Student</button>
+      </form>
+      <br>
+      <a href="/Register.html" style="color:#3b82f6;margin-left: 250px;text-decoration: none;">Register</a>
+    </div>
+  </div>
+
+
+
+  <script>
+  const studentBtn = document.getElementById("studentBtn");
+const LibrarianBtn = document.getElementById("LibrarianBtn");
+const email = document.getElementById("email");
+const password = document.getElementById("password");
+const emailLabel = document.getElementById("emailLabel");
+const passwordLabel = document.getElementById("passwordLabel");
+const submitBtn = document.getElementById("submitBtn");
+const loginForm = document.getElementById("loginForm");
+
+let currentRole = "student"; // default role
+
+// Toggle for Student
+studentBtn.addEventListener("click", () => {
+  currentRole = "student";
+  studentBtn.classList.add("active");
+  LibrarianBtn.classList.remove("active");
+  email.placeholder = "student@College.edu";
+  password.placeholder = "Student password";
+  emailLabel.textContent = "Student ID / Email";
+  passwordLabel.textContent = "Password";
+  submitBtn.textContent = "Sign in as Student";
+});
+
+// Toggle for Teacher
+LibrarianBtn.addEventListener("click", () => {
+  currentRole = "Librarian";
+  LibrarianBtn.classList.add("active");
+  studentBtn.classList.remove("active");
+  email.placeholder = "Librarian@college.edu";
+  password.placeholder = "Librarian password";
+  emailLabel.textContent = "Librarian ID / Email";
+  passwordLabel.textContent = "Password";
+  submitBtn.textContent = "Sign in as Librarian";
+});
+
+// Submit login form
+loginForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const formData = {
+    email: email.value.trim(),
+    password: password.value.trim(),
+    role: currentRole
+  };
+
+  try {
+                      //this is use fro NGROK 
+                           const baseUrl = window.location.origin; // e.g., https://acddc7823f04.ngrok-free.app
+
+							const response = await fetch(`${baseUrl}/login`, {
+														  method: "POST",
+														  headers: {
+														    "Content-Type": "application/json",
+														    "X-Requested-With": "XMLHttpRequest" // important for detection
+														  },
+														  credentials: "include",
+														  body: JSON.stringify(formData)
+														});
+
+							
+							if (response.ok) {
+							  if (currentRole === "student") {
+							    window.location.href = `${baseUrl}/studentDashboard/index`;
+							  } else {
+							    window.location.href = `${baseUrl}/librarianDashboard/index`;
+							  }
+							}
+ else {
+      const error = await response.text();
+      alert("Login failed: " + error);
+    }
+  } catch (error) {
+    alert("An error occurred: " + error.message);
+  }
+});
+  </script>
+</body>
+</html>

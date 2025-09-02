@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.com">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureRead - Protected Ebook Platform</title>
+    <link rel="stylesheet" th:href="@{/ReadingDashboard/main.css}">
+    <link rel="stylesheet" th:href="@{/ReadingDashboard/reader.css}">
+    <link rel="stylesheet" th:href="@{/ReadingDashboard/themes.css}">
+
+    <!-- PDF.js -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.14.305/pdf.min.js"></script>
+<script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.14.305/pdf.worker.min.js";
+</script>
+
+</head>
+<body>
+
+      <div id="securityModal" class="modal hidden">
+        <div class="modal-content">
+            <h2>⚠️ Security Alert</h2>
+            <p id="securityMessage"></p>
+            <button id="closeModal" class="btn btn-primary">Understood</button>
+        </div>
+    </div>
+    
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-spinner"></div>
+        <p>Initializing secure connection...</p>
+    </div>
+
+    <!-- Main App -->
+    <div id="app" class="app-container hidden">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="logo">SecureRead</h1>
+                <div class="header-controls">
+                <button id="themeToggle" class="btn btn-icon" title="Switch Theme">🌙</button>
+                    <button id="settingsBtn" class="btn btn-icon" title="Settings">⚙️</button>
+                    <div class="user-info">
+                        <span id="userName" th:text="${user.name}"></span>
+                        <span id="userStatus" class="status-indicator online"></span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="book-info">
+                    <h3 id="bookTitle" th:text="${book.title}">Book Title</h3>
+                    <p id="bookAuthor" th:text="${book.author}">Author</p>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div id="progressFill" class="progress-fill"></div>
+                        </div>
+                        <!-- <span id="progressText">0% Complete</span> -->
+                    </div>
+                </div>
+                <div class="controls">
+                    <h4>Reading Controls</h4>
+                    
+                    <div class="control-group">
+                        <label>Zoom Level</label>
+                        <input type="range" id="zoomSlider" min="50" max="200" value="100">
+                        <span id="zoomValue">100%</span>
+                    </div>
+                    <div class="theme-buttons">
+                        <button id="normalTheme" class="theme-btn active">Normal</button>
+                        <button id="darkTheme" class="theme-btn">Dark</button>
+                        <button id="sepiaTheme" class="theme-btn">Sepia</button>
+                    </div>
+                </div>
+
+                <!-- Security Status -->
+                <div class="security-status">
+                    <h4>Security Status</h4>
+                    <div class="security-item">
+                        <span class="security-label">Connection:</span>
+                        <span class="security-value secure">🔒 Encrypted</span>
+                    </div>
+                    <div class="security-item">
+                        <span class="security-label">Screen Recording:</span>
+                        <span id="screenRecordingStatus" class="security-value safe">✅ Safe</span>
+                    </div>
+                    
+                </div>
+            </aside>
+
+            <!-- Reader Area -->
+            <div class="reader-container">
+                <div class="reader-header">
+                    <div class="navigation">
+                        <button id="prevPage" class="nav-btn">← Previous</button>
+                        <span id="pageInfo">Page 1 of ?</span>
+                        <button id="nextPage" class="nav-btn">Next →</button>
+                    </div>
+                </div>
+
+                <div class="reader-content" id="readerContent">
+                    <canvas id="contentCanvas" class="content-canvas"></canvas>
+                    <!--  <div id="watermarkOverlay" class="watermark-overlay"></div>-->
+                </div>
+
+                <div class="reader-footer">
+                    <div class="page-navigation">
+                        <input type="range" id="pageSlider" min="1"max="250"  value="1">
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+
+
+<!-- Load this last      -->
+
+
+
+
+    <!-- Reader JS -->
+    <script th:inline="javascript">
+        const bookId = [[${book.bookId}]];
+        const pdfUrl = /*[[@{/books/pdf/stream/{id}(id=${book.bookId})}]]*/ "";
+      
+      
+
+        class EbookReader {
+            constructor(pdfUrl) {
+		        this.pdfDoc = null;
+		        this.currentPage = 1;
+		        this.totalPages = 0;
+		        this.pdfUrl = pdfUrl;
+		        this.canvas = document.getElementById('contentCanvas');
+		        this.ctx = this.canvas.getContext('2d');
+		        this.init();
+    }
+
+    async init() {
+		        try {
+		            this.pdfDoc = await pdfjsLib.getDocument(this.pdfUrl).promise;
+		            this.totalPages = this.pdfDoc.numPages;
+		            await this.renderPage(this.currentPage);
+		            this.bindEvents();
+		            this.updatePageInfo();
+		
+		            // 🔥 tell SecureEbookApp that PDF is ready
+		            document.dispatchEvent(new Event("pdfLoaded"));
+		        } catch (err) {
+		            console.error("Failed to load PDF:", err);
+		        }
+		    }
+
+            async renderPage(pageNum) {
+                const page = await this.pdfDoc.getPage(pageNum);
+                const viewport = page.getViewport({ scale: 1.2 });
+                this.canvas.height = viewport.height;
+                this.canvas.width = viewport.width;
+
+                await page.render({
+                    canvasContext: this.ctx,
+                    viewport: viewport
+                }).promise;
+
+                if (window.watermarkManager) {
+                    window.watermarkManager.addCanvasWatermark(this.canvas, this.ctx);
+                }
+            }
+
+            bindEvents() {
+                document.getElementById('prevPage').addEventListener('click', () => this.previousPage());
+                document.getElementById('nextPage').addEventListener('click', () => this.nextPage());
+                document.getElementById('pageSlider').addEventListener('input', (e) => this.goToPage(parseInt(e.target.value)));
+            }
+
+            async previousPage() {
+                if (this.currentPage > 1) {
+                    this.currentPage--;
+                    await this.renderPage(this.currentPage);
+                    this.updatePageInfo();
+                }
+            }
+
+            async nextPage() {
+                if (this.currentPage < this.totalPages) {
+                    this.currentPage++;
+                    await this.renderPage(this.currentPage);
+                    this.updatePageInfo();
+                }
+            }
+
+            updatePageInfo() {
+                document.getElementById('pageInfo').textContent = `Page ${this.currentPage} of ${this.totalPages}`;
+                document.getElementById('pageSlider').max = this.totalPages;
+                document.getElementById('pageSlider').value = this.currentPage;
+            }
+
+            async goToPage(pageNum) {
+                if (pageNum >= 1 && pageNum <= this.totalPages) {
+                    this.currentPage = pageNum;
+                    await this.renderPage(this.currentPage);
+                    this.updatePageInfo();
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            window.reader = new EbookReader(pdfUrl);
+        });
+        
+        
+        
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+     
+       
+       
+       class WatermarkManager {
+    constructor() {
+        this.watermarks = [];
+        this.studentInfo = {
+            name: /*[[${user.name}]]*/ "Default Name",
+            email: /*[[${user.email}]]*/ "default@example.com",
+            
+            timestamp: new Date().toLocaleString()
+        };
+        this.positions = [
+            { top: '10%', left: '10%' },
+            { top: '10%', right: '10%' },
+            { top: '50%', left: '50%', transform: 'translate(-50%, -50%)' },
+            { top: '90%', left: '10%' },
+            { top: '90%', right: '10%' },
+            { top: '30%', left: '80%' },
+            { top: '70%', left: '20%' },
+            { top: '20%', right: '30%' }
+        ];
+        this.currentPositionIndex = 0;
+        this.init();
+    }
+
+    init() {
+        this.createInitialWatermarks();
+        this.startPositionRotation();
+        this.startTimestampUpdate();
+    }
+
+    createInitialWatermarks() {
+        const overlay = document.getElementById('watermarkOverlay');
+        if (!overlay) return;
+
+        // Create multiple watermark elements
+        for (let i = 0; i < 3; i++) {
+            const watermark = document.createElement('div');
+            watermark.className = 'watermark-item';
+            watermark.style.cssText = `
+                position: absolute;
+                color: rgba(128, 128, 128, 0.15);
+                font-size: 12px;
+                font-family: monospace;
+                pointer-events: none;
+                z-index: 15;
+                transform: rotate(-15deg);
+                white-space: nowrap;
+                transition: all 2s ease-in-out;
+            `;
+            
+            overlay.appendChild(watermark);
+            this.watermarks.push(watermark);
+        }
+
+        this.updateWatermarkContent();
+        this.updateWatermarkPositions();
+    }
+
+    updateWatermarkContent() {
+        const content = [
+            `${this.studentInfo.name} `,
+            `${this.studentInfo.email}`,
+            `name: ${this.studentInfo.name} | ${this.studentInfo.timestamp}`
+        ];
+
+        this.watermarks.forEach((watermark, index) => {
+            if (content[index]) {
+                watermark.textContent = content[index];
+            }
+        });
+    }
+
+    updateWatermarkPositions() {
+        this.watermarks.forEach((watermark, index) => {
+            const positionIndex = (this.currentPositionIndex + index) % this.positions.length;
+            const position = this.positions[positionIndex];
+            
+            // Clear previous positioning
+            watermark.style.top = '';
+            watermark.style.left = '';
+            watermark.style.right = '';
+            watermark.style.bottom = '';
+            watermark.style.transform = 'rotate(-15deg)';
+            
+            // Apply new position
+            Object.keys(position).forEach(key => {
+                watermark.style[key] = position[key];
+            });
+
+            // Add some randomness to make it harder to predict
+            const randomOffset = Math.random() * 20 - 10;
+            watermark.style.marginLeft = `${randomOffset}px`;
+            watermark.style.marginTop = `${randomOffset}px`;
+        });
+    }
+
+    startPositionRotation() {
+        setInterval(() => {
+            this.currentPositionIndex = (this.currentPositionIndex + 1) % this.positions.length;
+            this.updateWatermarkPositions();
+        }, 3000); // Change position every 3 seconds
+    }
+
+    startTimestampUpdate() {
+        setInterval(() => {
+            this.studentInfo.timestamp = new Date().toLocaleString();
+            this.updateWatermarkContent();
+        }, 30000); // Update timestamp every 30 seconds
+    }
+
+    addCanvasWatermark(canvas, ctx) {
+        const canvasWidth = canvas.width;
+        const canvasHeight = canvas.height;
+        
+        // Save current context
+        ctx.save();
+        
+        // Set watermark style
+        ctx.globalAlpha = 0.1;
+        ctx.fillStyle = '#808080';
+        ctx.font = '14px monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        
+        // Add multiple watermarks across the canvas
+        const watermarkText = `${this.studentInfo.name} | ${this.studentInfo.email} `;
+        
+        for (let x = 100; x < canvasWidth; x += 200) {
+            for (let y = 100; y < canvasHeight; y += 150) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(-Math.PI / 12); // -15 degrees
+                ctx.fillText(watermarkText, 0, 0);
+                ctx.restore();
+            }
+        }
+        
+        // Restore context
+        ctx.restore();
+    }
+
+    updateStudentInfo(info) {
+        this.studentInfo = { ...this.studentInfo, ...info };
+        this.updateWatermarkContent();
+    }
+
+    hideWatermarks() {
+        this.watermarks.forEach(watermark => {
+            watermark.style.display = 'none';
+        });
+    }
+
+    showWatermarks() {
+        this.watermarks.forEach(watermark => {
+            watermark.style.display = 'block';
+        });
+    }
+}
+
+// Initialize watermark manager
+document.addEventListener('DOMContentLoaded', () => {
+    window.watermarkManager = new WatermarkManager();
+});
+       
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+     
+  const zoomSlider = document.getElementById("zoomSlider");
+  const zoomValue = document.getElementById("zoomValue");
+  const readerContent = document.getElementById("readerContent");
+  const canvas = document.getElementById("contentCanvas");
+
+  zoomSlider.addEventListener("input", function () {
+    let zoom = zoomSlider.value;
+    zoomValue.textContent = zoom + "%";
+
+    // Apply zoom (scale canvas with CSS transform)
+    canvas.style.transform = `scale(${zoom / 100})`;
+    canvas.style.transformOrigin = "center center"; // Keep zoom from top-left
+  });
+     
+     
+     
+     
+     
+   
+   
+   
+   class SecurityManager {
+    constructor() {
+        this.isRecording = false;
+        this.warningCount = 0;
+        this.maxWarnings = 3;
+        this.init();
+    }
+
+    init() {
+        this.disableRightClick();
+        this.disableTextSelection();
+        this.disableKeyboardShortcuts();
+        this.detectScreenRecording();
+    }
+
+    disableRightClick() {
+        document.addEventListener("contextmenu", (e) => {
+            e.preventDefault();
+            this.showSecurityWarning("Right-click is disabled for content protection");
+            return false;
+        });
+    }
+
+    disableTextSelection() {
+        document.addEventListener("selectstart", (e) => {
+            if (!e.target.closest(".control-group")) {
+                e.preventDefault();
+                return false;
+            }
+        });
+    }
+
+    disableKeyboardShortcuts() {
+        document.addEventListener("keydown", (e) => {
+            const key = e.key.toLowerCase();
+            const ctrl = e.ctrlKey;
+            const alt = e.altKey;
+            const shift = e.shiftKey;
+
+            // ❌ Blocked shortcuts
+            if (
+                key === "f12" ||
+                key === "f5" ||
+                key === "printscreen" ||
+                (ctrl && shift && (key === "i" || key === "j")) ||
+                (ctrl && ["u", "s", "p", "a", "c", "v", "x", "r"].includes(key)) ||
+                (alt && key === "f4") ||
+                (shift && key === "s")
+            ) {
+                e.preventDefault();
+                this.showSecurityWarning(`Keyboard shortcut ${e.key} is disabled for security`);
+                return false;
+            }
+        });
+    }
+
+    detectScreenRecording() {
+        // Intercept screen recording API
+        if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) {
+            const originalGetDisplayMedia = navigator.mediaDevices.getDisplayMedia;
+            navigator.mediaDevices.getDisplayMedia = (...args) => {
+                this.handleScreenRecordingDetected();
+                return originalGetDisplayMedia.apply(navigator.mediaDevices, args);
+            };
+        }
+
+        // Periodic fake check (demo)
+        setInterval(() => {
+            this.checkScreenRecordingStatus();
+        }, 2000);
+    }
+
+    checkScreenRecordingStatus() {
+        // In real life you cannot reliably detect external recorders,
+        // here we just simulate warnings
+        if (Math.random() < 0.001) {
+            this.handleScreenRecordingDetected();
+        }
+    }
+
+    handleScreenRecordingDetected() {
+        this.isRecording = true;
+        const indicator = document.getElementById("screenRecordingStatus");
+        if (indicator) {
+            indicator.textContent = "⚠️ Detected";
+            indicator.className = "security-value danger";
+        }
+        this.showSecurityWarning("Screen recording detected! Content access may be restricted.");
+        this.warningCount++;
+
+        if (this.warningCount >= this.maxWarnings) {
+            this.lockContent();
+        }
+    }
+
+    showSecurityWarning(message) {
+        const modal = document.getElementById("securityModal");
+        const msg = document.getElementById("securityMessage");
+        msg.textContent = message;
+        modal.classList.remove("hidden");
+        document.getElementById("closeModal").onclick = () => {
+            modal.classList.add("hidden");
+        };
+    }
+
+    lockContent() {
+        document.getElementById("app").innerHTML =
+            "<h2 style='color:red; text-align:center; margin-top:50px;'>🚫 Access Denied. Too many violations.</h2>";
+    }
+}
+
+// ✅ Initialize security
+document.addEventListener("DOMContentLoaded", () => {
+    new SecurityManager();
+});
+   
+   
+    </script>
+     <script th:src="@{/ReadingDashboard/app.js}"></script> 
+   <script th:src="@{/ReadingDashboard/reader.js}"></script> 
+ <script th:src="@{/ReadingDashboard/progress.js}"></script>
+<script th:src="@{/ReadingDashboard/themes.js}"></script>
+<script th:src="@{/ReadingDashboard/security.js}"></script>
+<!-- <script th:src="@{/ReadingDashboard/watermark.js}"></script>-->
+</body>
+</html>
+
+

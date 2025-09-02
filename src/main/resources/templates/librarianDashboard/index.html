@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="https://www.thymeleaf.com">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Library Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+<link rel="stylesheet" th:href="@{https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css}" />
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f9fafb;
+            color: #21243d;
+            user-select: none;
+            font-size: 18px;
+        }
+
+        ::selection {
+            background: #a0aec0;
+            color: #fff;
+        }
+
+        .sidebar svg {
+            stroke: #475569;
+        }
+
+        .sidebar a {
+            color: #475569;
+            font-weight: 600;
+            font-size: 1.1rem;
+            line-height: 1.6rem;
+        }
+
+        .sidebar a.active,
+        .sidebar a:hover {
+            color: #b45309;
+        }
+
+        .sidebar a.active::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 8px;
+            height: 1.5rem;
+            width: 3px;
+            background-color: #b45309;
+            border-radius: 4px;
+        }
+
+        .card-icon-total {
+            color: #2563eb;
+        }
+
+        .card-icon-active {
+            color: #4c7c36;
+        }
+
+        .card-icon-issued {
+            color: #b45309;
+        }
+
+        .card-icon-overdue {
+            color: #a33939;
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f3f4f6;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 10px;
+            border: 3px solid #f3f4f6;
+        }
+
+        /* Override Tailwind font sizes */
+        .text-xs {
+            font-size: 1rem !important;
+        }
+
+        .text-sm {
+            font-size: 1.1rem !important;
+        }
+
+        .text-base {
+            font-size: 1.2rem !important;
+        }
+
+        .text-lg {
+            font-size: 1.4rem !important;
+        }
+
+        .text-xl {
+            font-size: 1.6rem !important;
+        }
+
+        .text-2xl {
+            font-size: 2rem !important;
+        }
+
+        .text-3xl {
+            font-size: 2.4rem !important;
+        }
+
+        .text-4xl {
+            font-size: 3rem !important;
+        }
+
+        .text-5xl {
+            font-size: 3.5rem !important;
+        }
+
+        .icon-sm {
+            width: 18px;
+            height: 18px;
+        }
+
+        .notification-panel {
+            position: absolute;
+            top: 40px;
+            right: 0;
+            display: none;
+            z-index: 1000;
+        }
+
+        .notification-btn {
+            position: relative;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .notification-indicator {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 10px;
+            height: 10px;
+            background-color: red;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+    </style>
+
+</head>
+
+<body class="flex h-screen overflow-hidden" oncontextmenu="return false">
+
+
+
+    <!-- Sidebar -->
+    <aside class="sidebar flex flex-col bg-white w-64 border-r border-gray-200 p-6 relative">
+        <!-- Logo block -->
+        <div class="mb-12 flex items-center gap-2 select-text">
+            <div aria-hidden="true" class="p-2 rounded-md border border-gray-300 text-gray-700">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="lucide lucide-book-open h-6 w-6 text-white">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="font-semibold text-gray-800 text-lg leading-tight">Digital Library</h1>
+                <p class="text-sm text-gray-500">Librarian Portal</p>
+            </div>
+        </div>
+
+        <nav class="flex flex-col gap-6 relative">
+            <a href="#" class="tab-link relative flex items-center gap-3 active" data-tab="overview">
+                <i class="fas fa-chart-column text-lg"></i>
+                Overview
+            </a>
+            <a href="#" class="tab-link flex items-center gap-3" data-tab="manage-books">
+                <i class="fas fa-book text-lg"></i>
+                Manage Books
+            </a>
+            <a href="#" class="tab-link flex items-center gap-3" data-tab="add-book">
+                <i class="fas fa-plus text-lg"></i>
+                Add Book
+            </a>
+            <a href="#" class="tab-link flex items-center gap-3" data-tab="students">
+                <i class="fas fa-user-graduate text-lg"></i>
+                Students
+            </a>
+            <a href="#" class="tab-link flex items-center gap-3" data-tab="activity">
+                <i class="fas fa-list-check text-lg"></i>
+                Activity
+            </a>
+        </nav>
+
+    </aside>
+
+    <!-- Main content -->
+    <main class="flex-1 flex flex-col overflow-y-auto p-8">
+
+        <!-- Header top bar -->
+        <header class="flex justify-between items-center mb-12 select-text">
+            <div>
+                <h2 class="text-xl font-bold leading-tight text-gray-900">Library Analytics</h2>
+                <p class="text-gray-600">Comprehensive overview of library operations and statistics</p>
+            </div>
+
+            <div class="flex items-center gap-6 text-sm select-text">
+                <!-- Notification Button -->
+                <button id="notificationBtn" class="notification-btn" aria-label="Notifications" title="Notifications">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" stroke="currentColor"
+                        stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" width="24"
+                        height="24">
+                        <path
+                            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 01-6 0v-1m6 0H9">
+                        </path>
+                    </svg>
+                    <span class="notification-indicator"
+                        th:if="${notifications != null and notifications.size() > 0}"></span>
+                </button>
+                <div id="notificationPanel"
+                    class="notification-panel bg-white rounded-lg shadow-lg border border-gray-200 max-w-sm w-full">
+                    <div class="flex items-center justify-between p-4 border-b border-gray-200">
+                        <div class="flex items-center space-x-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-600" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                viewBox="0 0 24 24">
+                                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
+                                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
+                            </svg>
+                            <h3 class="text-lg font-medium text-gray-900">Notifications</h3>
+                        </div>
+                        <button onclick="hidePanel()" class="text-gray-400 hover:text-gray-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                <path d="M18 6 6 18"></path>
+                                <path d="m6 6 12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Optional Actions -->
+                    <div class="flex items-center justify-between p-3 border-b border-gray-200 bg-gray-50">
+                        <button class="text-sm text-blue-600 hover:text-blue-800">Mark all as read</button>
+                        <button class="text-sm text-red-600 hover:text-red-800">Clear all</button>
+                    </div>
+
+                    <!-- Notification List -->
+                    <div class="max-h-96 overflow-y-auto divide-y divide-gray-200" th:if="${notifications != null}">
+                        <div th:each="notification : ${notifications}"
+                            class="p-4 bg-green-50 border-l-4 border-green-200 hover:bg-gray-50 transition">
+                            <div class="flex items-start space-x-3">
+                                <div class="mt-0.5">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-600" fill="none"
+                                        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" viewBox="0 0 24 24">
+                                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                        <path d="m9 11 3 3L22 4"></path>
+                                    </svg>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center justify-between">
+                                        <p class="text-sm font-medium text-gray-900" th:text="${notification.title}">
+                                            Title</p>
+                                        <button class="ml-2 text-blue-600 hover:text-blue-800">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
+                                                stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                                stroke-linejoin="round" viewBox="0 0 24 24">
+                                                <path d="M20 6 9 17l-5-5"></path>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <p class="text-sm mt-1 text-gray-700" th:text="${notification.message}">Notification
+                                        message</p>
+                                    <p class="text-xs text-gray-400 mt-2"
+                                        th:text="${#dates.format(notification.timestamp, 'dd/MM/yyyy hh:mm:ss a')}">Time
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Librarian Info -->
+                <div class="text-right select-text">
+                    <p class="font-semibold text-gray-900 leading-5" th:text="${librarianName}"></p>
+                    <p class="text-xs text-gray-600 leading-4" th:text="${librarianRole}"></p>
+                </div>
+
+                <!-- Logout Button -->
+                <form th:action="@{/logout}" method="post">
+                    <button aria-label="Logout" title="Logout" class="text-gray-600 hover:text-gray-900" type="submit">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" stroke="currentColor"
+                            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                            <path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-6 0v-1m6-8V7a3 3 0 00-6 0v1"></path>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+        </header>
+
+
+
+
+
+
+
+     <main class="flex-1 flex flex-col overflow-y-auto p-8">
+          <section data-content="overview" class="tab-section">
+                <!-- Cards Grid -->
+                <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+
+                    <!-- Total Books -->
+                    <article class="bg-white rounded-lg shadow px-6 py-5 flex items-center gap-4">
+                        <div class="flex-shrink-0">
+                            <!-- Book Icon -->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="lucide lucide-book-open h-8 w-8 text-blue-600">
+                                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                            </svg>
+                        </div>
+                        
+                        <div>
+                           <p class="text-sm font-semibold text-gray-800 mb-1">Total Books</p>
+
+                              <h3 class="text-2xl font-bold text-gray-900 leading-none" th:text="${totalBooks != null ? totalBooks : 0}"></h3>
+                               <p class="text-xs text-gray-500 mt-1" th:text="'+' + (${booksThisMonth != null ? booksThisMonth : 0}) + ' this month'"> +0 this month </p>
+                         </div>
+
+                    </article>
+
+                    <!-- Active Students -->
+                    <article class="bg-white rounded-lg shadow px-6 py-5 flex items-center gap-4">
+                        <div class="flex-shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="lucide lucide-users h-8 w-8 text-green-600">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold text-gray-800 mb-1">Active Students</p>
+                            <h3 class="text-2xl font-bold text-gray-900 leading-none" th:text="${activeStudents != null ? activeStudents : 0}"></h3>
+                            <p class="text-xs text-gray-500 mt-1" th:text="'+' + ${studentsThisWeek} + ' this week'">+2
+                                this week</p>
+                        </div>
+                    </article>
+
+                    <!-- Books Issued -->
+                    <article class="bg-white rounded-lg shadow px-6 py-5 flex items-center gap-4">
+                        <div class="flex-shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="lucide lucide-trending-up h-8 w-8 text-orange-600">
+                                <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+                                <polyline points="16 7 22 7 22 13"></polyline>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold text-gray-800 mb-1">Books Issued</p>
+                            <h3 class="text-2xl font-bold text-gray-900 leading-none" th:text="${booksIssued != null ? booksIssued : 0}"></h3>
+                            <p class="text-xs text-red-600 mt-1" th:text="${issuedChange} + '%  increase'">12% increase
+                            </p>
+                        </div>
+                    </article>
+
+                    <!-- Overdue Books -->
+                    <article class="bg-white rounded-lg shadow px-6 py-5 flex items-center gap-4">
+                        <div class="flex-shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" stroke="currentColor"
+                                stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <path d="M12 6v6l4 2"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold text-gray-800 mb-1">Overdue Books</p>
+                            <h3 class="text-2xl font-bold text-gray-900 leading-none" th:text="${overdueBooks != null ? overdueBooks : 0}"></h3>
+                            <p class="text-xs text-red-600 mt-1">Needs attention</p>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- Monthly Trends and Categories -->
+                <section class="flex flex-col lg:flex-row gap-12 max-w-6xl w-full select-text">
+
+                    <!-- Monthly Trends -->
+                    <section class="flex-1">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-6">Monthly Trends</h3>
+                        <div class="space-y-5">
+                            <div th:each="trend : ${monthlyTrends}">
+                                <p class="text-sm text-gray-800 font-medium" th:text="${trend.month}">Jan</p>
+                                <p class="text-xs text-blue-700">Issued: <span th:text="${trend.issued}">45</span>,
+                                    Returned: <span th:text="${trend.returned}">42</span></p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Popular Categories -->
+                    <section class="flex-1">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-6">Popular Categories</h3>
+                        <div class="space-y-6">
+                            <div th:each="category : ${popularCategories}">
+                                <p class="font-medium text-sm text-gray-700" th:text="${category.name}">Computer Science
+                                </p>
+                                <p class="text-xs" th:text="'Books: ' + ${category.count}">15</p>
+                            </div>
+                        </div>
+                    </section>
+                </section>
+
+                <br>
+
+                <!-- Recent Activity Summary -->
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-medium text-gray-900">Recent Activity Summary</h3>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-activity h-5 w-5 text-gray-400">
+                            <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                        </svg>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div class="bg-blue-50 rounded-lg p-4">
+                            <p class="text-sm text-blue-600 font-medium">Today's Issues</p>
+                            <p class="text-2xl font-bold text-blue-700" th:text="${todaysIssues != null ? todaysIssues : 0}"></p>
+                        </div>
+                        <div class="bg-green-50 rounded-lg p-4">
+                            <p class="text-sm text-green-600 font-medium">Today's Returns</p>
+                            <p class="text-2xl font-bold text-green-700" th:text="${todaysReturns != null ? todaysReturns : 0}"></p>
+                        </div>
+                        <div class="bg-amber-50 rounded-lg p-4">
+                            <p class="text-sm text-amber-600 font-medium">New Books Added</p>
+                            <p class="text-2xl font-bold text-amber-700" th:text="${newBooksToday != null ? newBooksToday : 0}"></p>
+                        </div>
+                    </div>
+
+                    
+
+                </div>
+               <div class="bg-white p-6 rounded-lg shadow">
+					    <h2 class="text-lg font-semibold text-gray-800 mb-4">Latest Activities</h2>
+					
+					    <p class="text-gray-500 text-center py-4" th:if="${recentActivityEmpty}">No recent activities</p>
+					
+					    <ul class="divide-y divide-gray-200" >
+					        <li class="flex items-center justify-between py-2" th:each="activity : ${recentActivities}">
+					            <div class="flex items-center gap-2">
+					                 <span th:classappend="
+						                    ${activity.type == 'ADDED'} ? 'bg-green-500' :
+						                    (${activity.type == 'ISSUED'} ? 'bg-blue-500' :
+						                    (${activity.type == 'RETURNED'} ? 'bg-amber-500' : 'bg-gray-400'))
+						                " class="w-2.5 h-2.5 rounded-full block"></span>
+					                <span class="text-sm text-gray-700" th:text="${activity.message}"></span>
+					            </div>
+					            <span class="text-xs text-gray-500" th:text="${#temporals.format(activity.timestamp, 'hh:mm a')}"></span>
+					        </li>
+					    </ul>
+					</div>
+
+
+            </section>
+     
+             
+             
+             
+             
+             
+             
+             
+             
+             
+             <section data-content="manage-books" class="tab-section hidden p-6">
+                <!-- Header -->
+                <div class="mb-6">
+                    <h2 class="text-2xl font-semibold text-gray-800">Book Management</h2>
+                    <p class="text-gray-500 text-sm">Manage your library’s book collection</p>
+                </div>
+
+                <!-- Search and Filter -->
+                <div class="flex flex-wrap gap-4 mb-6 bg-white p-4 rounded-md shadow-sm">
+                    <div class="flex-1">
+                        <div class="relative">
+                        <form th:action="@{/books/search}" method="get" class="input-group">
+						        <input id="bookSearch" type="text" name="query"
+						               placeholder="Search by title, author, or ISBN..."
+						               th:value="${query}"
+						               class="w-full px-4 py-2 pr-10 border border-gray-300 rounded-md shadow-sm 
+						                      focus:outline-none focus:ring-2 focus:ring-indigo-200" />
+						        <span class="absolute right-3 top-2.5 text-gray-400">
+						            <i class="fas fa-search"></i>
+						        </span>
+						  </form>
+                        </div>
+                    </div>
+                    <div>
+                        <button
+                            class="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-100">
+                            <i class="fas fa-filter text-gray-500"></i>
+                            All Categories
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div class="bg-white rounded-lg shadow-sm p-4">
+                        <p class="text-sm text-gray-500">Total Books</p>
+                        <p class="text-2xl font-bold text-gray-900" th:text="${totalBooks != null ? totalBooks : 0}"></p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-sm p-4">
+                        <p class="text-sm text-gray-500">Available</p>
+                        <p class="text-2xl font-bold text-green-600" th:text="${availableBooks != null ? availableBooks : 0 }"></p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-sm p-4">
+                        <p class="text-sm text-gray-500">Issued</p>
+                        <p class="text-2xl font-bold text-blue-600" th:text="${booksIssued != null ? booksIssued: 0 }"></p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-sm p-4">
+                        <p class="text-sm text-gray-500">Categories</p>
+                        <p class="text-2xl font-bold text-purple-600" th:text="${categoryCount != null ? categoryCount : 0 }"></p>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="text-center mt-10" th:if="${#lists.isEmpty(books)}">
+				    <i class="fas fa-book text-4xl text-gray-300 mb-4"></i>
+				    <p class="text-gray-500">0 books found</p>
+				</div>
+
+                <!-- Book List -->
+                <div class="books-container mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+					     th:if="${!#lists.isEmpty(books)}">
+					
+					    <div th:each="book : ${books}"
+					         class="book-card bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-all duration-200 group">
+					
+					        <!-- Image + Delete Button -->
+					        <div class="relative">
+					            <img th:src="${bookImages[book.bookId]}"
+					                 class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-200" />
+					
+					            <!-- Delete Button -->
+					            <form th:action="@{'/books/delete/' + ${book.bookId}}" method="post"
+					                  class="absolute top-2 right-3 z-10">
+					                <button type="submit"
+					                        class="bg-white w-9 h-9 rounded-full shadow-md hover:bg-gray-200 flex items-center justify-center"
+					                        onclick="return confirm('Are you sure you want to delete this book?')">
+					                    <i class="fa-solid fa-trash text-red-500 text-base"></i>
+					                </button>
+					            </form>
+					        </div>
+					
+					        <!-- Book Info -->
+					        <div class="p-5">
+					            <!-- Title & Author -->
+					            <h3 class="book-title text-lg font-semibold text-gray-900 leading-tight group-hover:text-blue-600 transition-colors duration-200"
+					                th:text="${book.title}"></h3>
+					            <p class="book-author text-sm text-gray-600 mt-1 mb-3" th:text="'by ' + ${book.author}"></p>
+					
+					            <!-- Meta Info -->
+					            <div class="space-y-3 text-sm text-gray-500 mb-3">
+								    <div class="text-sm text-gray-700 line-clamp-3 mb-4 flex">
+								        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" 
+									        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" 
+									        class="lucide lucide-hash h-4 w-4 mr-2"><line x1="4" x2="20" y1="9" y2="9">
+									        </line><line x1="4" x2="20" y1="15" y2="15"></line>
+									        <line x1="10" x2="8" y1="3" y2="21"></line><line x1="16" x2="14" y1="3" y2="21">
+									        </line>
+								        </svg>
+								        <span class="book-isbn" th:text="'ISBN: ' + ${book.isbn}"></span>
+								    </div>
+								    <div class="text-sm text-gray-700 line-clamp-3 mb-4 flex" >
+								        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" 
+								            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" 
+								            class="lucide lucide-book h-4 w-4 mr-2">
+								            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+								         </svg>
+								        <span th:text="${book.category}"></span>
+								    </div>
+								    <div class="text-sm text-gray-700 line-clamp-3 mb-4 flex">
+								        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" 
+								             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" 
+								             class="lucide lucide-calendar h-4 w-4 mr-2"><path d="M8 2v4"></path>
+								             <path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path>
+								        </svg>
+								        <span th:text="'Added: ' + ${book.date}"></span>
+								    </div>
+								    <p class="text-sm text-gray-700 line-clamp-3 mb-4"
+					               th:text="${book.description}">
+					            </p>
+								</div>
+
+					
+					            <!-- Description -->
+					            
+					
+					            <!-- Availability -->
+					            <div class="flex items-center justify-between mb-4">
+					                <span class="px-2 py-1 rounded-full text-xs font-medium"
+					                      th:classappend="${book.availableCopies > 0} ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
+					                      th:text="${book.availableCopies > 0 ? 'Available' : 'Unavailable'}">
+					                    Available
+					                </span>
+					                <span class="text-xs text-gray-500"
+					                      th:text="${book.availableCopies + '/' + book.totalCopies + ' copies'}">
+					                    0/0 copies
+					                </span>
+					            </div>
+					
+					            <!-- Stats -->
+					            <div class="grid grid-cols-2 gap-2">
+					                <div class="text-center p-2 bg-blue-50 rounded-lg">
+					                    <p class="text-base font-medium text-blue-900" th:text="${book.totalCopies}">0</p>
+					                    <p class="text-xs text-blue-600">Total</p>
+					                </div>
+					                <div class="text-center p-2 bg-green-50 rounded-lg">
+					                    <p class="text-base font-medium text-green-900" th:text="${book.availableCopies}">0</p>
+					                    <p class="text-xs text-green-600">Available</p>
+					                </div>
+					            </div>
+					        </div>
+					    </div>
+					</div>
+
+
+            </section>
+             
+             
+    
+             
+             <!-- add book -->
+             
+             <section data-content="add-book" class="tab-section hidden p-6">
+                <!-- Header -->
+                <div class="mb-6">
+                    <h2 class="text-2xl font-semibold text-gray-800">Add New Book</h2>
+                    <p class="text-gray-500 text-sm">Add a new book to your library collection</p>
+                </div>
+
+                <!-- Form Card -->
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4">Basic Information</h3>
+
+                    <form th:action="@{/books/add}" th:object="${bookDTO}" method="post" enctype="multipart/form-data"
+                        class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Title -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 mb-1">Title *</label>
+                            <input type="text" name="title" placeholder="Enter book title"
+                                class="w-full border border-gray-300 rounded-md px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" required/>
+                        </div>
+
+                        <!-- Author -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 mb-1">Author *</label>
+                            <input type="text" name="author" placeholder="Enter author name"
+                                class="w-full border border-gray-300 rounded-md px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" required />
+                        </div>
+
+                        <!-- ISBN -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 mb-1">ISBN *</label>
+                            <input type="text" name="isbn" placeholder="Enter ISBN"
+                                class="w-full border border-gray-300 rounded-md px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" required/>
+                        </div>
+
+                        <!-- Category -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 mb-1">Category *</label>
+                            <select name="category"
+                                class="w-full border border-gray-300 rounded-md px-4 py-2 bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none" required>
+                               <option value="">--Select Categogy--</option>
+                                <option value="computer_science">Computer Science</option>
+                                <option value="information_technology">Information Technology</option>
+                                <option value="commerce">Commerce</option>
+                                <option value="electronics">Electronics</option>
+                                <option value="electrical">Electrical</option>
+                                <option value="mechanical">Mechanical</option>
+                                <option value="civil">Civil</option>
+                                <option value="mathematics">Mathematics</option>
+                                <option value="physics">Physics</option>
+                                <option value="chemistry">Chemistry</option>
+                                <option value="biology">biology</option>
+                                <option value="Educational">Educational</option>
+                                <option value="Literature">Literature</option>
+                                <option value="Research_Paper">Research Paper</option>
+                                <option value="Philosophy">Philosophy</option>
+                                <option value="Question_Paper">Question Paper</option>
+                                <option value="other">Other</option>
+                                
+                                
+                            </select>
+                        </div>
+
+                        <!-- Total Copies -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 mb-1">Total Copies</label>
+                            <input type="number" name="totalCopies" min="1" value="1"
+                                class="w-full border border-gray-300 rounded-md px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+                        </div>
+
+                        <!-- Description -->
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-600 mb-1">Description</label>
+                            <textarea rows="3" 
+                                class="w-full border border-gray-300 rounded-md px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" name="description"
+                                placeholder="Enter book description..." required></textarea>
+                        </div>
+
+                        <!-- File Uploads -->
+                        <div class="md:col-span-2 mt-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Files</label>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <!-- Cover Image -->
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Cover Image</label>
+                                    <label for="coverImage"
+                                        class="h-40 border-2 border-dashed border-gray-300 rounded-md flex flex-col items-center justify-center text-gray-500 text-sm cursor-pointer hover:border-gray-400 transition">
+                                        <svg class="w-8 h-8 mb-2" fill="none" stroke="currentColor" stroke-width="1.5"
+                                            viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                d="M12 16v-4m0 0V8m0 4h4m-4 0H8m13 4V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2h6l2 2 2-2h4a2 2 0 002-2z" />
+                                        </svg>
+                                        <p>Drag & drop or click to upload cover image</p>
+                                        <input type="file" id="coverImage" name="coverImage" class="hidden"
+                                            accept="image/*" required />
+                                    </label>
+                                </div>
+
+                                <!-- PDF Upload -->
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">PDF File</label>
+                                    <label for="pdfFile"
+                                        class="h-40 border-2 border-dashed border-gray-300 rounded-md flex flex-col items-center justify-center text-gray-500 text-sm cursor-pointer hover:border-gray-400 transition">
+                                        <svg class="w-8 h-8 mb-2" fill="none" stroke="currentColor" stroke-width="1.5"
+                                            viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                                        </svg>
+                                        <p>Drag & drop PDF file here</p>
+                                        <p class="text-xs text-gray-400">(PDF files only)</p>
+                                        <input type="file" id="pdfFile" name="pdfFile" class="hidden"
+                                            accept="book/pdf" required/>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit and Reset -->
+                        <div class="md:col-span-2 flex justify-end items-center gap-4 mt-4">
+                            <button type="reset" class="flex items-center text-sm text-gray-600 hover:text-gray-800">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" stroke-width="2"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12">
+                                    </path>
+                                </svg>
+                                Reset
+                            </button>
+
+                            <button type="submit"
+                                class="flex items-center bg-orange-600 text-white px-5 py-2 rounded-md hover:bg-orange-700 transition text-sm font-medium">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" stroke-width="2"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                                </svg>
+                                Add Book
+                            </button>
+                        </div>
+                    </form>
+                   </div>
+                 </section>
+     
+     
+     
+     
+     
+                 <!--  Student  -->
+			     <section data-content="students" class="tab-section hidden p-6">
+			                <!-- Header -->
+                <div class="mb-6">
+                    <h2 class="text-2xl font-semibold text-gray-800">Student Management</h2>
+                    <p class="text-gray-500 text-sm">Monitor student activities and book loans</p>
+                </div>
+
+                <!-- Search -->
+                <div class="flex flex-wrap gap-4 mb-6 bg-white p-4 rounded-md shadow-sm">
+                    <div class="flex-1">
+                        <div class="relative">
+                            <input type="text" placeholder="Search by name, email, or ID..."
+                                class="w-full px-4 py-2 pr-10 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                                th:value="${searchQuery}">
+                            <span class="absolute right-3 top-2.5 text-gray-400">
+                                <i class="fas fa-search"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- Summary Cards -->
+                <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+
+                    <!-- Total Students -->
+                    <article
+                        class="bg-white rounded-lg shadow px-6 py-6 flex flex-col items-center justify-evenly text-center h-40">
+                        <div class="flex-shrink-0">
+                            <svg class="lucide lucide-users h-8 w-8 text-green-600" xmlns="http://www.w3.org/2000/svg"
+                                fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                                <circle cx="9" cy="7" r="4" />
+                                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                            </svg>
+                        </div>
+                        <p class="text-sm font-semibold text-gray-800">Total Students</p>
+                        <h3 class="text-2xl font-bold text-gray-900 leading-none" th:text="${activeStudents !=null ? activeStudents : 0}"></h3>
+                    </article>
+
+                    <!-- Active Loans -->
+                    <article
+                        class="bg-white rounded-lg shadow px-6 py-6 flex flex-col items-center justify-evenly text-center h-40">
+                        <div class="flex-shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="35" height="35" viewBox="0 0 48 48">
+  <!-- Circle background -->
+								  <circle cx="24" cy="24" r="20" fill="url(#goldGrad)" stroke="#a67c00" stroke-width="2" />
+								  <path d="M15 14h16M15 20h16M15 14h8a6 6 0 0 1 0 12h-8l12 12"
+								        stroke="#4b2e00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+								  <defs>
+								    <radialGradient id="goldGrad" cx="0.3" cy="0.3" r="0.8">
+								      <stop offset="0%" stop-color="#fff9b0"/>
+								      <stop offset="100%" stop-color="#ffcc33"/>
+								    </radialGradient>
+								  </defs>
+								</svg>
+                        </div>
+                        <p class="text-sm font-semibold text-gray-800">Active Loans</p>
+                        <h3 class="text-2xl font-bold text-gray-900 leading-none" th:text="${activeLoans  !=null ? activeLoans :0}">0</h3>
+                    </article>
+
+                    <!-- Overdue Books -->
+                    <article
+                        class="bg-white rounded-lg shadow px-6 py-6 flex flex-col items-center justify-evenly text-center h-40">
+                        <div class="flex-shrink-0">
+                            <svg class="w-7 h-7 text-red-600" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                                <circle cx="12" cy="12" r="10" />
+                                <path d="M12 6v6l4 2" />
+                            </svg>
+                        </div>
+                        <p class="text-sm font-semibold text-gray-800">Overdue Books</p>
+                        <h3 class="text-2xl font-bold text-gray-900 leading-none" th:text="${overdueCount !=null ? overdueCount:0}">0</h3>
+                    </article>
+
+                </section>
+
+                <!-- Student List -->
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h3 class="text-lg font-medium text-gray-900">Students (<span th:text="${activeStudents !=null ? activeStudents : 0}">0</span>)
+                    </h3>
+                </div>
+
+                <!-- Student Card Loop -->
+                <div th:each="student : ${students}" class="p-6 hover:bg-gray-50 transition-colors duration-200">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-4">
+                            <div
+                                class="h-12 w-12 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full flex items-center justify-center">
+                                <svg class="lucide lucide-user h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                                    <circle cx="12" cy="7" r="4" />
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-medium text-gray-900" th:text="${student.name}">Student Name
+                                </h4>
+                                <div class="flex items-center space-x-4 text-sm text-gray-500">
+                                    <div class="flex items-center">
+                                        <svg class="lucide lucide-mail h-4 w-4 mr-1" xmlns="http://www.w3.org/2000/svg"
+                                            fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <rect width="20" height="16" x="2" y="4" rx="2" />
+                                            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                                        </svg>
+                                        <span th:text="${student.email}">email@example.com</span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <svg class="lucide lucide-calendar h-4 w-4 mr-1"
+                                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                            stroke="currentColor">
+                                            <path d="M8 2v4" />
+                                            <path d="M16 2v4" />
+                                            <rect width="18" height="18" x="3" y="4" rx="2" />
+                                            <path d="M3 10h18" />
+                                        </svg>
+                                        <span th:text="${student.joinedDate}">Joined
+                                            07/30/2025</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center space-x-6">
+                            <div class="text-center">
+                                <p class="text-2xl font-bold text-blue-600" th:text="${student.totalIssued}">0</p>
+                                <p class="text-xs text-gray-500">Total Issued</p>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-2xl font-bold text-green-600" th:text="${student.activeLoans}">0</p>
+                                <p class="text-xs text-gray-500">Active</p>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-2xl font-bold text-red-600" th:text="${student.overdueCount}">0</p>
+                                <p class="text-xs text-gray-500">Overdue</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+     
+     
+     
+     
+     
+         
+         
+         
+         <section data-content="activity" class="tab-section hidden">
+                <!-- Filter Buttons -->
+                <div class="flex flex-wrap gap-4 mb-6 bg-white p-4 rounded-md shadow-sm justify-between">
+                    <div>
+                        <button
+                            class="activity-tab-btn px-4 py-2 border border-gray-300 rounded-md shadow-sm text-black bg-orange-200"
+                            data-activity-tab="all">
+                            <b>All activities</b>
+                        </button>
+                    </div>
+                    <div>
+                        <button
+                            class="activity-tab-btn px-4 py-2 border border-gray-300 rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-100"
+                            data-activity-tab="added">
+                            <b>Books added</b>
+                        </button>
+                    </div>
+                    <div>
+                        <button
+                            class="activity-tab-btn px-4 py-2 border border-gray-300 rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-100"
+                            data-activity-tab="issued">
+                            <b>Book issued</b>
+                        </button>
+                    </div>
+                    <div>
+                        <button
+                            class="activity-tab-btn px-4 py-2 border border-gray-300 rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-100"
+                            data-activity-tab="returned">
+                            <b>Book returned</b>
+                        </button>
+                    </div>
+                    <div>
+                        <button
+                            class="activity-tab-btn px-4 py-2 border border-gray-300 rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-100"
+                            data-activity-tab="overdue">
+                            <b>Overdue Books</b>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <!-- Total Activities -->
+                    <div class="bg-white rounded-lg shadow-sm p-6">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <!-- SVG -->
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="lucide lucide-activity h-8 w-8 text-blue-600">
+                                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                                </svg>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-gray-500">Total Activities</p>
+                                <p class="text-2xl font-semibold text-gray-900" th:text="${totalActivities !=null ? totalActivities:0}">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Books Added -->
+                    <div class="bg-white rounded-lg shadow-sm p-6">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="lucide lucide-book-open h-8 w-8 text-green-600">
+                                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                                </svg>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-gray-500">Books Added</p>
+                                <p class="text-2xl font-semibold text-gray-900" th:text="${totalBooks != null ? totalBooks : 0}">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Books Issued -->
+                    <div class="bg-white rounded-lg shadow-sm p-6">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="lucide lucide-user h-8 w-8 text-blue-600">
+                                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-gray-500">Books Issued</p>
+                                <p class="text-2xl font-semibold text-gray-900" th:text="${booksIssued}">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Books Returned -->
+                    <div class="bg-white rounded-lg shadow-sm p-6">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="lucide lucide-clock h-8 w-8 text-amber-600">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <polyline points="12 6 12 12 16 14"></polyline>
+                                </svg>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-gray-500">Books Returned</p>
+                                <p class="text-2xl font-semibold text-gray-900" th:text="${booksReturned}">0</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity Tabs -->
+                <div class="activity-tab-content" data-activity-content="all">
+                    <div class="text-center py-12" th:if="${#lists.isEmpty(recentActivities)}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-activity mx-auto h-12 w-12 text-gray-400">
+                            <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                        </svg>
+                        <h3 class="mt-2 text-lg font-medium text-gray-900">No activities found</h3>
+                        <p class="mt-1 text-gray-500">No activities recorded yet</p>
+                    </div>
+                    
+                    
+                    <ul>
+			          <li class="flex items-center justify-between py-2" th:each="activity : ${recentActivities}">
+			            <div class="flex items-center gap-2">
+			               
+			                <span th:classappend="
+			                     ${activity.type == 'ADDED'} ? 'bg-green-500' :
+								    (${activity.type == 'ISSUED'} ? 'bg-blue-500' :
+								    (${activity.type == 'RETURNED'} ? 'bg-amber-500' :
+								    (${activity.type == 'DELETED'} ? 'bg-red-500' : 'bg-gray-400')))
+			                " class="w-2.5 h-2.5 rounded-full block"></span>
+			                <span class="text-sm text-gray-700" th:text="${activity.message}"></span>
+			            </div>
+			            <span class="text-xs text-gray-500" 
+			                  th:text="${#temporals.format(activity.timestamp, 'hh:mm a')}"></span>
+			        </li>
+                    </ul> 
+                    
+                   
+                </div>
+
+                <!-- Added Books -->
+                <div class="activity-tab-content hidden" data-activity-content="added">
+                    <div class="text-center py-12" th:if="${#lists.isEmpty(recentActivities)}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-activity mx-auto h-12 w-12 text-gray-400">
+                            <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                        </svg>
+                        <h3 class="mt-2 text-lg font-medium text-gray-900">No activities found</h3>
+                        <p class="mt-1 text-gray-500">No book added activities found</p>
+                    </div>
+                    <ul>
+						  <li class="flex items-center justify-between py-2"
+						      th:each="activity : ${recentActivities}"
+						      th:if="${activity.type == 'ADDED'}">
+						      
+						      <div class="flex items-center gap-2">
+						          <span class="w-2.5 h-2.5 rounded-full block bg-green-500"></span>
+						          <span class="text-sm text-gray-700" th:text="${activity.message}"></span>
+						      </div>
+						      <span class="text-xs text-gray-500" 
+						            th:text="${#temporals.format(activity.timestamp, 'hh:mm a')}"></span>
+						  </li>
+						</ul>
+
+                </div>
+
+                <!-- Issued Books -->
+                <div class="activity-tab-content hidden" data-activity-content="issued">
+                    <div class="text-center py-12" th:if="${#lists.isEmpty(recentActivities)}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-activity mx-auto h-12 w-12 text-gray-400">
+                            <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                        </svg>
+                        <h3 class="mt-2 text-lg font-medium text-gray-900">No activities found</h3>
+                        <p class="mt-1 text-gray-500">No book issued activities found</p>
+                    </div>
+                    <ul>
+						  <li class="flex items-center justify-between py-2"
+						      th:each="activity : ${recentActivities}"
+						      th:if="${activity.type == 'ISSUED'}">
+						      
+						      <div class="flex items-center gap-2">
+						          <span class="w-2.5 h-2.5 rounded-full block bg-green-500"></span>
+						          <span class="text-sm text-gray-700" th:text="${activity.message}"></span>
+						      </div>
+						      <span class="text-xs text-gray-500" 
+						            th:text="${#temporals.format(activity.timestamp, 'hh:mm a')}"></span>
+						  </li>
+						</ul>
+                    
+                </div>
+
+                <!-- Returned Books -->
+                <div class="activity-tab-content hidden" data-activity-content="returned">
+                    <div class="text-center py-12" th:if="${#lists.isEmpty(recentActivities)}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-activity mx-auto h-12 w-12 text-gray-400">
+                            <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                        </svg>
+                        <h3 class="mt-2 text-lg font-medium text-gray-900">No activities found</h3>
+                        <p class="mt-1 text-gray-500">No book returned activities found</p>
+                    </div>
+                    <ul>
+						  <li class="flex items-center justify-between py-2"
+						      th:each="activity : ${recentActivities}"
+						      th:if="${activity.type == 'RETURNED'}">
+						      
+						      <div class="flex items-center gap-2">
+						          <span class="w-2.5 h-2.5 rounded-full block bg-green-500"></span>
+						          <span class="text-sm text-gray-700" th:text="${activity.message}"></span>
+						      </div>
+						      <span class="text-xs text-gray-500" 
+						            th:text="${#temporals.format(activity.timestamp, 'hh:mm a')}"></span>
+						  </li>
+						</ul>
+                </div>
+
+                <!-- Overdue Books -->
+                <div class="activity-tab-content hidden" data-activity-content="overdue">
+                    <div class="text-center py-12" th:if="${#lists.isEmpty(overdueActivities)}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-activity mx-auto h-12 w-12 text-gray-400">
+                            <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                        </svg>
+                        <h3 class="mt-2 text-lg font-medium text-gray-900">No activities found</h3>
+                        <p class="mt-1 text-gray-500">No book overdue activities found</p>
+                    </div>
+                    
+                </div>
+            </section>
+     
+     
+     
+     
+     
+     
+           
+     
+     
+     
+     
+     </main>
+     
+     
+     
+     
+
+        <script>
+        
+        
+        //search 
+        document.addEventListener("DOMContentLoaded", function () {
+    const searchInput = document.getElementById("bookSearch");
+    const books = document.querySelectorAll(".book-card");
+    const emptyState = document.getElementById("emptyState");
+
+    searchInput.addEventListener("input", function () {
+        const query = this.value.toLowerCase().trim();
+        let matchesFound = false;
+
+        books.forEach(book => {
+            const title = book.querySelector(".book-title").textContent.toLowerCase();
+            const author = book.querySelector(".book-author").textContent.toLowerCase();
+            const isbn = book.querySelector(".book-isbn").textContent.toLowerCase();
+
+            if (title.includes(query) || author.includes(query) || isbn.includes(query)) {
+                book.style.display = "";
+                matchesFound = true;
+            } else {
+                book.style.display = "none";
+            }
+        });
+
+        emptyState.style.display = matchesFound ? "none" : "block";
+    });
+});
+        
+        
+        
+        
+        
+        
+            //notification
+            const btn = document.getElementById('notificationBtn');
+            const panel = document.getElementById('notificationPanel');
+
+            btn.addEventListener('click', () => {
+                const isHidden = panel.style.display === 'none' || panel.style.display === '';
+                panel.style.display = isHidden ? 'block' : 'none';
+            });
+
+            function hidePanel() {
+                panel.style.display = 'none';
+            }
+
+            document.addEventListener('click', (event) => {
+                if (!btn.contains(event.target) && !panel.contains(event.target)) {
+                    panel.style.display = 'none';
+                }
+            });
+
+
+
+            // Render Monthly Trends bars dynamically
+            function TrendItem({ month, issued, returned }) {
+                // Calculate relative bar widths for visualization: max ~ 65
+                const maxVal = 65;
+                const issuedWidth = (issued / maxVal) * 100;
+                const returnedWidth = (returned / maxVal) * 100;
+                return `
+      <div class="flex items-center justify-between text-sm">
+        <div class="w-12 font-medium text-gray-800">${month}</div>
+        <div class="flex-1 flex items-center gap-3 px-3">
+          <div class="flex-1 bg-blue-400 h-2 rounded" style="width:${issuedWidth}%"></div>
+          <span class="min-w-[45px] text-gray-500">${issued} issued</span>
+          <div class="flex-1 bg-green-600 h-2 rounded" style="width:${returnedWidth}%"></div>
+          <span class="min-w-[50px] text-gray-500">${returned} returned</span>
+        </div>
+      </div>
+      `;
+            }
+
+            function CategoryItem({ category, count, color }) {
+                // max count 15
+                const maxCount = 15;
+                const barWidth = (count / maxCount) * 100;
+                return `
+      <div class="flex items-center justify-between gap-3">
+        <div class="text-gray-700">${category}</div>
+        <div class="flex-1 bg-gray-200 h-3 rounded-full relative">
+          <div class="${color} absolute top-0 left-0 h-3 rounded-full" style="width: ${barWidth}%"></div>
+        </div>
+        <div class="w-7 font-semibold text-gray-700">${count}</div>
+      </div>
+      `;
+            }
+
+            // Render dynamic lists into the containers
+            document.addEventListener("DOMContentLoaded", () => {
+                // Monthly Trends container
+                const monthlyTrendsContainer = document.querySelector('section > section:first-child > div.space-y-5');
+                const monthlyData = [
+                    { month: "Jan", issued: 45, returned: 42 },
+                    { month: "Feb", issued: 52, returned: 48 },
+                    { month: "Mar", issued: 38, returned: 41 },
+                    { month: "Apr", issued: 61, returned: 55 },
+                    { month: "May", issued: 47, returned: 50 },
+                ];
+                monthlyTrendsContainer.innerHTML = monthlyData.map(data => TrendItem(data)).join("");
+
+                // Popular Categories container
+                const popularCategoriesContainer = document.querySelector('section > section:nth-child(2) > div.space-y-6');
+                const categoriesData = [
+                    { category: "Computer Science", count: 15, color: "bg-orange-500" },
+                    { category: "Mathematics", count: 12, color: "bg-orange-400" },
+                    { category: "Physics", count: 8, color: "bg-orange-300" },
+                    { category: "Literature", count: 6, color: "bg-orange-200" },
+                ];
+                popularCategoriesContainer.innerHTML = categoriesData.map(data => CategoryItem(data)).join("");
+            });
+
+
+
+
+
+            document.querySelectorAll('.tab-link').forEach(link => {
+                link.addEventListener('click', function (e) {
+                    e.preventDefault();
+
+                    // Remove active state from all links
+                    document.querySelectorAll('.tab-link').forEach(el => el.classList.remove('active'));
+
+                    // Add active state to clicked link
+                    this.classList.add('active');
+
+                    const tab = this.getAttribute('data-tab');
+
+                    // Hide all sections
+                    document.querySelectorAll('.tab-section').forEach(section => {
+                        section.classList.add('hidden');
+                    });
+
+                    // Show selected section
+                    const target = document.querySelector(`[data-content="${tab}"]`);
+                    if (target) {
+                        target.classList.remove('hidden');
+                    }
+                });
+            });
+
+
+
+
+
+			window.addEventListener("pageshow", function (event) {
+			    if (event.persisted) {
+			      // If page is restored from bfcache → force reload
+			      window.location.reload();
+			    }
+			  });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            //Activity
+            const tabLinks = document.querySelectorAll('.tab-link');
+            const tabSections = document.querySelectorAll('.tab-section');
+
+            tabLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    tabLinks.forEach(l => l.classList.remove('', 'text-black'));
+                    tabLinks.forEach(l => l.classList.add('text-gray-700'));
+                    link.classList.add('bg-orange-200', 'text-black');
+                    link.classList.remove('text-gray-700');
+
+                    tabSections.forEach(section => section.classList.add('hidden'));
+                    const tabName = link.getAttribute('data-tab');
+                    const sectionToShow = document.querySelector(`[data-content="${tabName}"]`);
+                    if (sectionToShow) sectionToShow.classList.remove('hidden');
+                });
+            });
+
+            // Inner activity tab switching
+            const activityBtns = document.querySelectorAll('.activity-tab-btn');
+            const activityContents = document.querySelectorAll('.activity-tab-content');
+
+            activityBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tab = btn.getAttribute('data-activity-tab');
+
+                    // Reset styles
+                    activityBtns.forEach(b => {
+                        b.classList.remove('bg-orange-200', 'text-black');
+                        b.classList.add('text-gray-700', 'bg-white');
+                    });
+
+                    // Active style
+                    btn.classList.remove('text-gray-700', 'bg-white');
+                    btn.classList.add('bg-orange-200', 'text-black');
+
+                    // Show correct content
+                    activityContents.forEach(content => {
+                        if (content.getAttribute('data-activity-content') === tab) {
+                            content.classList.remove('hidden');
+                        } else {
+                            content.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+        </script>
+   
+
+</body>
+
+</html>

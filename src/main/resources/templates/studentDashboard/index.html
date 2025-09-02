@@ -1,0 +1,1079 @@
+<!doctype html>
+<html lang="en" xmlns:th="https://www.thymeleaf.com">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+        crossorigin="anonymous" />
+    <title>Student Dashboard</title>
+    <style>
+    
+    
+    /*notifiaction */
+    #notification-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1055;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 320px;
+}
+
+#notification-container .alert {
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #fff;
+    opacity: 0;
+    transform: translateX(100%);
+    animation: slideIn 0.3s forwards;
+    box-shadow: 0px 4px 12px rgba(0,0,0,0.15);
+}
+
+@keyframes slideIn {
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideOut {
+    to {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+}
+
+.alert-success { background: linear-gradient(135deg, #28a745, #218838); }
+.alert-danger  { background: linear-gradient(135deg, #dc3545, #b52a37); }
+
+
+.alert .btn-close {
+    filter: invert(1);
+    opacity: 0.8;
+}
+.alert .btn-close:hover {
+    opacity: 1;
+}
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
+        .circular-icon {
+            display: none;
+        }
+
+        .books-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            /* Space between cards */
+        }
+
+        .book-card {
+            background-color: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            transition: box-shadow 0.2s;
+
+
+            /* Set a fixed width for the card */
+        }
+
+        .book-card:hover {
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .book-image {
+            width: 100%;
+            height: 150px;
+            /* Fixed height for the image */
+            object-fit: cover;
+        }
+
+        .book-title {
+            font-weight: bold;
+            color: #343a40;
+            margin: 10px 0 5px;
+        }
+
+        .book-author {
+            color: #6c757d;
+            margin-bottom: 10px;
+        }
+
+        .availability {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 10px 0;
+        }
+
+        .available-badge {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 3px 7px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        .copies {
+            color: #6c757d;
+            font-size: 12px;
+        }
+
+        .issue-button {
+            width: 100%;
+            padding: 12px;
+            /* Increased padding for a larger button */
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            /* Increased font size */
+            transition: background-color 0.2s, transform 0.2s;
+            /* Added transform for hover effect */
+        }
+
+        .issue-button:hover {
+            background-color: #0056b3;
+            transform: scale(1.05);
+            /* Slightly enlarge the button on hover */
+        }
+
+        .outer {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            height: 80px;
+            align-items: center;
+            margin-top: 20px;
+            /* Add some space above the outer div */
+        }
+
+        .inner-div {
+             background: white;
+             box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            width: 32%;
+            height: 80%;
+            border: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            /* Stack text vertically */
+            justify-content: center;
+            /* Center content vertically */
+            align-items: center;
+            /* Center content horizontally */
+            border-radius: 7px;
+           
+            /* Light background color */
+            transition: background-color 0.3s;
+            /* Smooth background transition */
+            padding: 10px;
+            /* Add padding for better spacing */
+        }
+
+        .inner-div:hover {
+            background-color: #e2e6ea;
+            /* Change background on hover */
+        }
+
+        .inner-div-text {
+            margin: 5px 0;
+            font-size: 16px;
+            color: #6b7280;
+        }
+
+        .inner-div-value {
+            font-size: x-large;
+            color: #007bff;
+            /* Blue color for values */
+        }
+         .books {
+            margin-top: 30px;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        .book {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            border-top: 1px solid #e5e7eb;
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+
+        .book img {
+            width: 70px;
+            height: 70px;
+            border-radius: 5px;
+            object-fit: cover;
+        }
+
+        .book-details {
+            flex: 1;
+        }
+         .overdue {
+            color: #f97316;
+            font-size: 14px;
+            background: #fff7ed;
+            padding: 3px 8px;
+            border-radius: 5px;
+            display: inline-block;
+        }
+        .book-details h3 {
+            margin: 0;
+            font-size: 18px;
+            color: #111827;
+        }
+
+        .book-details p {
+            margin: 3px 0;
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .book-meta {
+            text-align: right;
+        }
+
+        .read-btn {
+            display: inline-block;
+            margin-top: 5px;
+            background: #e0e7ff;
+            color: #1e3a8a;
+            padding: 5px 10px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .read-btn:hover {
+            background: #c7d2fe;
+        }
+      .profile-top {
+      width: 100%;
+      height: 120px;
+      background-color: #155724;
+      display: flex;
+      align-items: center;
+      justify-content: start;
+      padding: 10px 20px;
+      gap: 20px;
+    }
+
+    #profile-photo {
+      width: 80px;
+      height: 80px;
+      overflow: hidden;
+      background-color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #profile-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    #profile-info {
+      color: white;
+    }
+.profile-header {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.534);
+    }
+
+	.profile-header svg {
+	 width: 80px;
+	 height: 80px;
+	 border-radius: 50%;
+	 object-fit: cover;
+	 background: linear-gradient(to right, hwb(221 15% 8%), #4f46e5)
+	 }
+
+    .profile-header h4 {
+      margin-bottom: 5px;
+    }
+
+    .profile-section {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.534);
+    }
+
+    .profile-section h5 {
+      margin-bottom: 15px;
+      font-weight: 600;
+    }
+
+    .profile-item {
+      margin-bottom: 10px;
+      font-size: 15px;
+    }
+
+    .profile-item i {
+      margin-right: 8px;
+      color: #6c757d;
+    }
+
+    .stat-number {
+      font-weight: bold;
+      font-size: 18px;
+    }
+
+    .stat-number.blue {
+      color: blue;
+    }
+
+    .stat-number.green {
+      color: green;
+    }
+
+    .stat-number.black {
+      color: black;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        @media (max-width: 768px) {
+            .book-card {
+                flex: 0 1 calc(55% - 20px);
+                /* 2 books per row */
+                font-size: 12px;
+
+            }
+
+            .book-title {
+                font-size: 15px;
+            }
+
+            .books-container {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 3px;
+                /* Space between cards */
+            }
+
+            .p-4 {
+                margin-top: -25px;
+                width: 105%;
+            }
+
+            .book-image {
+                width: 100%;
+                height: 120px;
+                /* Fixed height for the image */
+                object-fit: cover;
+            }
+
+            .issue-button {
+                width: 100%;
+                padding: 6px;
+                /* Increased padding for a larger button */
+
+            }
+
+            .copies {
+                color: #6c757d;
+                font-size: 9px;
+            }
+
+            .inner-div-text {
+                 margin: 5px 0;
+            font-size: 13px;
+            color: #6b7280;
+            }
+
+            .book {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            border-top: 1px solid #e5e7eb;
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+
+        .book img {
+            width: 70px;
+            height: 70px;
+            border-radius: 5px;
+            object-fit: cover;
+        }
+
+        .book-details {
+            flex: 1;
+        }
+         .overdue {
+            color: #f97316;
+            font-size: 14px;
+            background: #fff7ed;
+            padding: 3px 8px;
+            border-radius: 5px;
+            display: inline-block;
+        }
+        .book-details h3 {
+            margin: 0;
+            font-size: 16px;
+            color: #111827;
+        }
+
+        .book-details p {
+            margin: 3px 0;
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .book-meta {
+            text-align: right;
+        }
+
+        .read-btn {
+            display: inline-block;
+            margin-top: 5px;
+            background: #e0e7ff;
+            color: #1e3a8a;
+            padding: 5px 10px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .read-btn:hover {
+            background: #c7d2fe;
+        }
+      .profile-top {
+      width: 100%;
+      height: 120px;
+      background-color: #155724;
+      display: flex;
+      align-items: center;
+      justify-content: start;
+      padding: 10px 20px;
+      gap: 20px;
+    }
+
+    #profile-photo {
+      width: 80px;
+      height: 80px;
+      overflow: hidden;
+      background-color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #profile-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    #profile-info {
+      color: white;
+    }
+.profile-header {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.534);
+    }
+
+    .profile-header img {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+      background-color: #e9ecef;
+    }
+
+    .profile-header h4 {
+      margin-bottom: 5px;
+    }
+
+    .profile-section {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.534);
+    }
+
+    .profile-section h5 {
+      margin-bottom: 15px;
+      font-weight: 600;
+    }
+
+    .profile-item {
+      margin-bottom: 10px;
+      font-size: 15px;
+    }
+
+    .profile-item i {
+      margin-right: 8px;
+      color: #6c757d;
+    }
+
+    .stat-number {
+      font-weight: bold;
+      font-size: 18px;
+    }
+
+    .stat-number.blue {
+      color: blue;
+    }
+
+    .stat-number.green {
+      color: green;
+    }
+
+    .stat-number.black {
+      color: black;
+    }
+
+
+
+
+
+
+
+
+        }
+
+        @media (min-width: 769px) and (max-width: 1100px) {
+            .book-card {
+                flex: 0 1 calc(33.99% - 20px);
+                /* 3 books per row */
+
+            }
+
+            .books-container {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 20px;
+                /* Space between cards */
+            }
+
+            .book-title {
+                font-size: 18px;
+            }
+            .p-4 {
+                margin-top: -25px;
+                width: 105%;
+            }
+
+        }
+
+        @media (min-width: 800px) {
+            .book-card {
+                flex: 0 1 calc(25% - 16px);
+                /* 4 books per row */
+
+            }
+
+            .books-container {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 20px;
+                /* Space between cards */
+            }
+
+            .book-title {
+                font-size: 18px;
+            }
+
+            .inner-div-text {
+                margin: 5px 0;
+            font-size: 16px;
+            color: #6b7280;
+
+            }
+
+            .inner-div-value {
+                font-size: 37px;
+                color: #007bff;
+                /* Blue color for values */
+
+            }
+
+            .inner-div {
+                height: 130%;
+            }
+            .p-4 {
+                margin-top: -25px;
+                width: 105%;
+            }
+        }
+    </style>
+</head>
+
+<body class="p-3 m-0 border-0" oncontextmenu="return false">
+
+    <!-- ✅ Notification Area -->
+    <div id="notification-container" class="position-fixed top-0 end-0 p-3" style="z-index: 1055; width: 320px;">
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show">
+        <span th:text="${successMessage}"></span>
+       <!--   <button type="button" class="btn-close" data-bs-dismiss="alert"></button>-->
+    </div>
+
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show">
+        <span th:text="${errorMessage}"></span>
+       <!--  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>-->
+    </div>
+    </div>
+      
+
+
+
+
+
+    <nav class="navbar navbar-expand-lg bg-body-tertiary">
+        <div class="container-fluid">
+            <div class="p-2 rounded-md border border-black-400 me-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="lucide lucide-book-open text-black">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                </svg>
+            </div>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarSupportedContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" role="button" data-tab="BrowseBook">Browse Book</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" role="button" data-tab="MyBooks">My Books</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" role="button" data-tab="Profile">Profile</a>
+                    </li>
+                    
+                </ul>
+                <form th:action="@{/logout}" method="post" class="d-inline">
+                    <button type="submit" 
+                            style="background: none; border: none; color:inherit; cursor: pointer; font-size: 16px; margin-left: -5px ;">
+                        Logout
+                    </button>
+                </form>
+
+            </div>
+        </div>
+    </nav>
+    
+   
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    <main class="mt-4 container">
+    <div id="BrowseBook" class="tab-section active">
+        <h2 id="section">Browse Books</h2>
+
+        <!-- Search Bar -->
+        <div class="mb-3">
+            <form th:action="@{/books/search}" method="get" class="input-group">
+                <input id="bookSearch" type="text" name="query" placeholder="Search by title, author, or ISBN..."
+                       class="form-control" th:value="${param.query}">
+                <span class="input-group-text"><i class="fas fa-search"></i></span>
+            </form>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="text-center mt-4" 
+             th:if="${#lists.isEmpty(books)}">
+            <i class="fas fa-book fa-2x text-secondary mb-3"></i>
+            <p class="text-muted">0 books found</p>
+        </div>
+
+        <!-- Books List -->
+        <div class="books-container" th:if="${!#lists.isEmpty(books)}">
+            <div class="book-card" th:each="book : ${books}">
+                <img th:if="${bookImages[book.bookId] != null}"
+				     th:src="${bookImages[book.bookId]}"
+				     alt="Book Cover"class="book-image">
+                <div class="p-4">
+                    <h3 class="book-title" th:text="${book.title}">Book Title</h3>
+                    <p class="book-author">by <span th:text="${book.author}">Author Name</span></p>
+                   <div class="availability">
+					    <span th:classappend="${book.availableCopies > 0} ? 'available-badge' : 'unavailable-badge'">
+					        <span th:text="${book.availableCopies > 0 ? 'Available' : 'Unavailable'}"></span>
+					    </span>
+					    <span class="copies"
+					          th:text="${book.availableCopies} + '/' + ${book.totalCopies} + ' copies'">
+					    </span>
+					</div>
+
+
+                    <form th:action="@{|/books/issue/${book.bookId}|}" method="post">
+					    <button type="submit" class="issue-button"
+					            th:disabled="${book.availableCopies == 0}">
+					        Issue Book
+					    </button>
+					</form>
+
+
+
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    
+    
+    
+    
+    <div id="MyBooks" class="tab-section" style="display: none;">
+    <h1>My Books</h1>
+
+    <!-- Summary Cards -->
+    <div class="outer">
+        <div class="inner-div">
+            <p class="inner-div-text">Total Issued</p>
+            <h3 class="inner-div-value" th:text="${issuedCount}">0</h3>
+        </div>
+        <div class="inner-div">
+            <p class="inner-div-text">Due Soon</p>
+            <h3 class="inner-div-value" th:text="${dueSoonCount}">0</h3>
+        </div>
+        <div class="inner-div">
+            <p class="inner-div-text">Overdue</p>
+            <h3 class="inner-div-value" th:text="${overdueCount}">0</h3>
+        </div>
+    </div>
+
+    <!-- Books List -->
+    <div class="books">
+        <h2>Your Books</h2>
+
+        <div th:if="${#lists.isEmpty(issuedBooks)}" class="text-center mt-3">
+            <p>No books issued yet.</p>
+        </div>
+
+        <div class="book" th:each="book : ${issuedBooks}">
+            <!-- Book Cover -->
+            <img th:if="${book.coverImage != null}"
+                 th:src="'data:image/jpeg;base64,' + ${book.coverImage}"
+                 alt="Book Cover">
+            <img th:if="${book.coverImage == null}"
+                 src="/images/default-book.jpg" alt="Book Cover">
+
+            <!-- Book Details -->
+            <div class="book-details">
+                <h3 th:text="${book.title}">Book Title</h3>
+                <p>by <span th:text="${book.author}">Author</span></p>
+                <p>ISBN: <span th:text="${book.isbn}">123456</span></p>
+            </div>
+
+            <!-- Meta Info -->
+            <div class="book-meta">
+                <p>Issued on: <strong th:text="${#temporals.format(book.issueDate, 'dd/MM/yyyy')}">3/8/2025</strong></p>
+                <p>Due date: <strong th:text="${#temporals.format(book.dueDate, 'dd/MM/yyyy')}">10/8/2025</strong></p>
+
+                <span th:if="${book.overdueDays > 0}" class="overdue" 
+                      th:text="${book.overdueDays} + ' days overdue'">1 days overdue</span><br>
+
+                <a th:href="${book.pdfLink}" target="_blank" class="read-btn">
+                    <i class="fa-solid fa-eye fa-fade"></i> Read
+                </a>
+                <form th:action="@{/books/return/{issuedId}(issuedId=${book.issuedId})}" method="post" style="display:inline-block">
+				      <button class="read-btn" target="_blank" type="submit" style="border:none">Return</button>
+				 </form>
+				 <form th:action="@{/books/renew/{issuedId}(issuedId=${book.issuedId})}" method="post" style="display:inline-block">
+				      <button class="read-btn" target="_blank" type="submit" style="border:none">Renew +7d</button>
+				 </form>
+            </div>
+        </div>
+    </div>
+</div>
+    
+    
+    
+    
+    
+    
+   
+   
+   
+   
+   
+   
+   
+   
+    
+    <div id="Profile" class="tab-section" style="display: none;">
+    <h1>Profile</h1>
+    <div class="container mt-4">
+        <!-- Profile Header -->
+        <div class="profile-header mb-4" th:if="${student != null}">
+                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                      style="color: white;">
+                      <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+       <div>
+        <h4>
+		    <span th:text="${student.name}">Student Name</span>
+		       <i class="fa fa-pen small text-muted"></i>
+		          </h4>
+		        <p class="mb-1 text-muted" th:text="${student.role}">Student</p>
+		        <small class="text-muted">
+		            Member since <span th:text="${#temporals.format(student.date, 'dd/MM/yyyy')}">3/8/2025</span>
+		        </small>
+		    </div>
+		</div>
+
+        <div class="row g-3">
+            <!-- Contact Information -->
+            <div class="col-md-6">
+                <div class="profile-section">
+                    <h5>Contact Information</h5>
+                    <div class="profile-item">
+                        <i class="fa fa-envelope"></i> 
+                        <span th:text="${student.email}">student@example.com</span>
+                    </div>
+                    <div class="profile-item">
+                        <i class="fa fa-id-card"></i> 
+                        Student ID: <span th:text="${student.id}">0</span>
+                    </div>
+                    <div class="profile-item">
+                        <i class="fa fa-calendar"></i> 
+		            Member since <span th:text="${#temporals.format(student.date, 'dd/MM/yyyy')}">3/8/2025</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Library Activity -->
+            <div class="col-md-6">
+                <div class="profile-section">
+                    <h5>Library Activity</h5>
+                    <div class="profile-item">
+                        Total books issued: <span class="stat-number blue" th:text="${totalIssued !=null ? totalIssued : 0}">0</span>
+                    </div>
+                    <div class="profile-item">
+                        Currently issued: <span class="stat-number green" th:text="${currentIssued !=null ? currentIssued : 0}">0</span>
+                    </div>
+                    <div class="profile-item">
+                        Books returned: <span class="stat-number black" th:text="${booksReturned !=null ? booksReturned : 0}">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    
+</main>
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+     <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script th:inline="javascript">
+    
+    //notification js 
+    document.addEventListener("DOMContentLoaded", function () {
+        const alerts = document.querySelectorAll('#notification-container .alert');
+
+        alerts.forEach(alert => {
+            // Auto close after 4 seconds
+            setTimeout(() => {
+                alert.classList.remove("show"); // Bootstrap fade out
+                alert.classList.add("fade");
+                // Remove from DOM after fade animation
+                setTimeout(() => alert.remove(), 500);
+            }, 4000);
+        });
+    });
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+        document.querySelectorAll('[data-tab]').forEach(item => {
+            item.addEventListener('click', () => {
+                // Remove active class from all tabs
+                document.querySelectorAll('[data-tab]').forEach(link => link.classList.remove('active'));
+                // Add active class to the clicked tab
+                item.classList.add('active');
+                // Hide all tab sections
+                document.querySelectorAll('.tab-section').forEach(section => {
+                    section.style.display = 'none';
+                });
+                // Show the selected tab section
+                const selectedTab = item.getAttribute('data-tab');
+                document.getElementById(selectedTab).style.display = 'block';
+            });
+        });
+
+
+
+
+        //search 
+        const searchInput = document.getElementById("bookSearch");
+        const books = document.querySelectorAll(".books-container > div");
+        const emptyState = document.getElementById("emptyState");
+
+        searchInput.addEventListener("input", function () {
+            const query = this.value.toLowerCase().trim();
+            let matchesFound = false;
+
+            books.forEach(book => {
+                const title = book.querySelector(".book-title").textContent.toLowerCase();
+                const author = book.querySelector(".book-author").textContent.toLowerCase();
+
+                if (title.includes(query) || author.includes(query)) {
+                    book.style.display = "";
+                    matchesFound = true;
+                } else {
+                    book.style.display = "none";
+                }
+            });
+
+            // Show/hide empty state
+            emptyState.style.display = matchesFound ? "none" : "block";
+        });
+
+
+
+
+
+        window.addEventListener("pageshow", function (event) {
+    if (event.persisted) {
+      // If page is restored from bfcache → force reload
+      window.location.reload();
+    }
+  });
+        
+        
+        
+        
+        
+        
+        
+        
+        
+   
+
+    
+
+		document.addEventListener("DOMContentLoaded", function () {
+    // This will be an array of all due dates from backend
+    const dueDates = /*[[${issuedBooks}]]*/ [];
+
+    dueDates.forEach(book => {
+        if (book.dueDate) {
+            const dueTime = new Date(book.dueDate).getTime();
+            const now = new Date().getTime();
+            const timeUntilDue = dueTime - now;
+
+            if (timeUntilDue > 0) {
+                setTimeout(function () {
+                    // Each book gets its own reload flag
+                    const flagKey = "reload_" + book.issuedId;
+                    if (!sessionStorage.getItem(flagKey)) {
+                        sessionStorage.setItem(flagKey, "true");
+
+                        // ✅ Hold for 30 seconds before refreshing
+                        setTimeout(function () {
+                            location.reload();
+                        }, 60000); // 1 m hold
+                    }
+                }, timeUntilDue);
+            }
+        }
+    });
+});
+
+
+    </script>
+    </body>

@@ -1,0 +1,134 @@
+/* Normal Theme (Default) */
+.theme-normal {
+    --bg-primary: #FAFBFC;
+    --bg-secondary: #FFFFFF;
+    --bg-tertiary: #F1F5F9;
+    --bg-card: #FFFFFF;
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --text-muted: #94A3B8;
+    --border-color: #E2E8F0;
+    --border-light: #F1F5F9;
+}
+
+/* Dark Theme */
+.theme-dark {
+    --bg-primary: #0F172A;
+    --bg-secondary: #1E293B;
+    --bg-tertiary: #334155;
+    --bg-card: #1E293B;
+    --text-primary: #F1F5F9;
+    --text-secondary: #CBD5E1;
+    --text-muted: #94A3B8;
+    --border-color: #475569;
+    --border-light: #334155;
+}
+
+.theme-dark body {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+}
+
+.theme-dark .content-canvas {
+    background: #1E293B !important;
+    filter: invert(0.9) hue-rotate(180deg);
+}
+
+.theme-dark .watermark-overlay {
+    filter: invert(0.9);
+}
+
+.theme-dark .reader-content {
+    background: linear-gradient(135deg, #1e293b, #334155);
+}
+
+.theme-dark .reader-header,
+.theme-dark .reader-footer {
+    background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
+}
+
+/* Sepia Theme */
+.theme-sepia {
+    --bg-primary: #F7F3E9;
+    --bg-secondary: #F5F1E8;
+    --bg-tertiary: #F0E6D2;
+    --bg-card: #F5F1E8;
+    --text-primary: #5D4E37;
+    --text-secondary: #8B7355;
+    --text-muted: #A0956B;
+    --border-color: #E8D5B7;
+    --border-light: #F0E6D2;
+}
+
+.theme-sepia body {
+    background: linear-gradient(135deg, #f7f3e9 0%, #f0e6d2 100%);
+}
+
+.theme-sepia .content-canvas {
+    background: #F7F3E9 !important;
+    filter: sepia(0.4) contrast(1.1);
+}
+
+.theme-sepia .watermark-overlay {
+    filter: sepia(0.4);
+}
+
+.theme-sepia .reader-content {
+    background: linear-gradient(135deg, #f7f3e9, #f0e6d2);
+}
+
+.theme-sepia .reader-header,
+.theme-sepia .reader-footer {
+    background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
+}
+
+/* Theme-specific animations and transitions */
+body,
+.app-container,
+.sidebar,
+.reader-container,
+.header {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.reader-content,
+.content-canvas {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Enhanced theme-specific styling */
+.theme-dark .progress-fill {
+    box-shadow: 0 0 15px rgba(99, 102, 241, 0.5);
+}
+
+.theme-sepia .progress-fill {
+    background: linear-gradient(90deg, #8B7355, #A0956B);
+    box-shadow: 0 0 10px rgba(139, 115, 85, 0.3);
+}
+
+.theme-dark .btn-primary {
+    box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+}
+
+.theme-sepia .btn-primary {
+    background: linear-gradient(135deg, #8B7355, #A0956B);
+}
+
+/* Theme-specific glow effects */
+.theme-dark .card {
+    box-shadow: var(--shadow-md), 0 0 0 1px rgba(99, 102, 241, 0.1);
+}
+
+.theme-dark .nav-btn:hover:not(:disabled) {
+    box-shadow: var(--shadow-lg), 0 0 20px rgba(99, 102, 241, 0.4);
+}
+
+.theme-sepia .card {
+    box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Smooth theme transitions */
+* {
+    transition-property: background-color, border-color, color, fill, stroke, opacity, box-shadow, transform, filter;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 0.3s;
+}
