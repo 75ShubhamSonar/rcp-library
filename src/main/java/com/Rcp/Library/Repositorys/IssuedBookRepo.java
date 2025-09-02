@@ -102,8 +102,8 @@ public interface IssuedBookRepo extends JpaRepository<IssuedBook, Long> {
 	
 	
  // Count books issued today show on librarian Dashboard 
-    @Query("SELECT COUNT(i) FROM IssuedBook i WHERE DATE(i.issueDate) = :today")
-    long countIssuedToday(@Param("today") LocalDate today);
+//     @Query("SELECT COUNT(i) FROM IssuedBook i WHERE DATE(i.issueDate) = :today")
+//     long countIssuedToday(@Param("today") LocalDate today);
 
     //  Count books returned today show on librarian Dashboard
     @Query("SELECT COUNT(i) FROM IssuedBook i WHERE DATE(i.returnDate) = :today AND i.returned = true")

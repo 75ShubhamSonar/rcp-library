@@ -174,8 +174,8 @@ public class BorrowService {
     
     
     //for showing books issued rate increase and dicrease
-    public long getIssuedToday() {
-        return issuedBookRepo.countIssuedToday();
+    // public long getIssuedToday() {
+    //     return issuedBookRepo.countIssuedToday();
     }
 
     public long getIssuedYesterday() {
@@ -188,9 +188,9 @@ public class BorrowService {
     }
 
   //Count Issued today show on librarian Dashboard
-    public long getTodaysIssues() {
-        return issuedBookRepo.countIssuedToday(LocalDate.now());
-    }
+    // public long getTodaysIssues() {
+    //     return issuedBookRepo.countIssuedToday(LocalDate.now());
+    // }
 
     //Count returns today show on librarian Dashboard
     public long getTodaysReturns() {
