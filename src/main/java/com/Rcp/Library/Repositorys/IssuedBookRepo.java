@@ -90,8 +90,8 @@ public interface IssuedBookRepo extends JpaRepository<IssuedBook, Long> {
     @Query("SELECT COUNT(i) FROM IssuedBook i")
     long countIssuedBooks();
 	
-    @Query("SELECT COUNT(i) FROM IssuedBook i WHERE DATE(i.issueDate) = CURRENT_DATE")
-    long countIssuedToday();
+//     @Query("SELECT COUNT(i) FROM IssuedBook i WHERE DATE(i.issueDate) = CURRENT_DATE")
+//     long countIssuedToday();
 
     @Query("SELECT COUNT(i) FROM IssuedBook i WHERE i.issueDate BETWEEN :start AND :end")
     long countIssuedBetween(@Param("start") LocalDateTime start,
