@@ -37,7 +37,7 @@ public class BooksEntity {
     private byte[] coverImage;
 
     @Lob
-    @Column(name = "pdf_file" columnDefinition=="BYTEA")
+    @Column(name = "pdf_file" columnDefinition="BYTEA")
     private byte[] pdfFile;
 
     
