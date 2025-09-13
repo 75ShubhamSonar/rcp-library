@@ -73,7 +73,7 @@ public  String library(Model model, HttpSession session) {
     if (email == null ) {
         return "redirect:/index.html";
     }
-    System.out.print("before the fatch data from library");
+    
     loginEntity librarian = loginrepo.findByEmail(email);
     if (librarian != null) {
         model.addAttribute("librarianName", librarian.getName());
