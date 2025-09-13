@@ -33,10 +33,12 @@ public class BooksEntity {
     private boolean deleted = false;
   
     @Lob
+	@Basic(fetch= FetchType.LAZY)
     @Column(name = "cover_image")
     private byte[] coverImage;
 
     @Lob
+	@Basic(fetch=FetchType.LAZY)
     @Column(name = "pdf_file", columnDefinition="BYTEA")
     private byte[] pdfFile;
 
