@@ -8,8 +8,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Lob;
-import jakarta.persistence.Basic;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.Table;
 
 @Entity
@@ -35,12 +33,12 @@ public class BooksEntity {
     private boolean deleted = false;
   
     @Lob
-	@Basic(fetch= FetchType.LAZY)
+	
     @Column(name = "cover_image", columnDefinition = "BYTEA")
     private byte[] coverImage;
 
     @Lob
-	@Basic(fetch=FetchType.LAZY)
+	
     @Column(name = "pdf_file", columnDefinition="BYTEA")
     private byte[] pdfFile;
 
