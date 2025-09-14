@@ -9,6 +9,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Lob;
 import jakarta.persistence.Basic;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Table;
 
 @Entity
