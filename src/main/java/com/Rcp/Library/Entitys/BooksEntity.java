@@ -36,7 +36,7 @@ public class BooksEntity {
   
     @Lob
 	@Basic(fetch= FetchType.LAZY)
-    @Column(name = "cover_image")
+    @Column(name = "cover_image", columnDefinition = "BYTEA")
     private byte[] coverImage;
 
     @Lob
