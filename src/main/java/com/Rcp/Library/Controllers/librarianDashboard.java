@@ -294,7 +294,6 @@ public String searchBooks(@RequestParam(value = "query", required = false) Strin
 
 @PostMapping("/books/add")
 public String addBook(@ModelAttribute("bookDTO") BookDTO bookDTO, Model model) {
-	
     BooksEntity book = new BooksEntity();
 
     // Set simple fields
@@ -307,67 +306,51 @@ public String addBook(@ModelAttribute("bookDTO") BookDTO bookDTO, Model model) {
     book.setDate(LocalDate.now());
 
     try {
+        // ✅ cover image as byte[]
         if (bookDTO.getCoverImage() != null && !bookDTO.getCoverImage().isEmpty()) {
             book.setCoverImage(bookDTO.getCoverImage().getBytes());
         }
 
+        // ✅ pdf file as byte[]
         if (bookDTO.getPdfFile() != null && !bookDTO.getPdfFile().isEmpty()) {
             book.setPdfFile(bookDTO.getPdfFile().getBytes());
         }
     } catch (IOException e) {
         model.addAttribute("errorMessage", "Error processing file upload: " + e.getMessage());
-     
         return "librarianDashboard/index";
     }
 
+    // Save book
     bookService.saveBook(book);
     model.addAttribute("successMessage", "Book added successfully!");
-    long totalBooks = bookrepo.count(); // get count
-    model.addAttribute("totalBooks", totalBooks);
-  
-    model.addAttribute("bookDTO", new BookDTO()); 
+    model.addAttribute("totalBooks", bookrepo.count());
+    model.addAttribute("bookDTO", new BookDTO());
 
-    
-    
-    
-    
-    // for total books added in this month
+    // ✅ Fix here → use books.getDate(), not book.getDate()
     LocalDate now = LocalDate.now();
-    int currentMonth = now.getMonthValue(); 
-    int currentYear = now.getYear(); 
-    List<BooksEntity> allBooks = bookrepo.findAll();
-    long booksThisMonth = allBooks.stream()
-            .filter(books -> book.getDate() != null)
-            .filter(books -> book.getDate().getMonthValue() == currentMonth &&
-                            book.getDate().getYear() == currentYear)
+    int currentMonth = now.getMonthValue();
+    int currentYear = now.getYear();
+
+    long booksThisMonth = bookrepo.findAll().stream()
+            .filter(b -> b.getDate() != null) // correct object
+            .filter(b -> b.getDate().getMonthValue() == currentMonth &&
+                         b.getDate().getYear() == currentYear)
             .count();
-    
     model.addAttribute("booksThisMonth", booksThisMonth);
-    
-    
-    
-    
-    
-    
-    //
-   ActivityEntity activity = new ActivityEntity();
+
+    // Activity log
+    ActivityEntity activity = new ActivityEntity();
     activity.setMessage("Book '" + book.getTitle() + "' was added.");
     activity.setType("ADDED");
     activity.setTimestamp(LocalDateTime.now());
-   
     Activityrepo.save(activity);
-    
- // for show RecentActivities 
+
+    // Show recent activities
     List<ActivityEntity> recentActivities = Activityrepo.findTop10ByOrderByTimestampDesc();
     model.addAttribute("recentActivities", recentActivities);
-    
-    
-    
-    
+
     return "redirect:/librarianDashboard/index";
 }
-
-
 
 
 
