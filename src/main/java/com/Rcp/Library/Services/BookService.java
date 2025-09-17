@@ -25,10 +25,10 @@ public class BookService {
     @Autowired
     private ActivityRepo activityRepo;
 
-    // public void saveBook(BooksEntity book) {
-    // 	book.setAvailableCopies(book.getTotalCopies());
-    //     bookRepo.save(book);
-    // }
+    public void saveBook(BooksEntity book) {
+    	book.setAvailableCopies(book.getTotalCopies());
+        bookRepo.save(book);
+    }
     public void saveBooks(BooksEntity book) {
              bookRepo.save(book);
 

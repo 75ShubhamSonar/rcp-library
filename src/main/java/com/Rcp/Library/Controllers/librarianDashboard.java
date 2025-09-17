@@ -305,6 +305,8 @@ public String addBook(@ModelAttribute("bookDTO") BookDTO bookDTO, Model model) {
     book.setTotalCopies(bookDTO.getTotalCopies());
     book.setDate(LocalDate.now());
 
+    System.out.print"Cover image bytes length: {}", bookDTO.getCoverImage().getSize());
+
     try {
         // ✅ cover image as byte[]
         if (bookDTO.getCoverImage() != null && !bookDTO.getCoverImage().isEmpty()) {
@@ -331,7 +333,7 @@ public String addBook(@ModelAttribute("bookDTO") BookDTO bookDTO, Model model) {
     int currentMonth = now.getMonthValue();
     int currentYear = now.getYear();
 
-    
+
     long booksThisMonth = bookrepo.findAll().stream()
             .filter(b -> b.getDate() != null) // correct object
             .filter(b -> b.getDate().getMonthValue() == currentMonth &&
