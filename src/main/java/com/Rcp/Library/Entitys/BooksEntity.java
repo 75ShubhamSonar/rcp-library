@@ -46,18 +46,7 @@ public class BooksEntity {
     
     
     
-	public byte[] getCoverImage() {
-		return coverImage;
-	}
-	public void setCoverImage(byte[] coverImage) {
-		this.coverImage = coverImage;
-	}
-	public byte[] getPdfFile() {
-		return pdfFile;
-	}
-	public void setPdfFile(byte[] pdfFile) {
-		this.pdfFile = pdfFile;
-	}
+
 	
 	
 	
@@ -124,7 +113,18 @@ public class BooksEntity {
 		this.deleted = deleted;
 	}
 	
-
+	public byte[] getCoverImage() {
+		return coverImage;
+	}
+	public void setCoverImage(byte[] coverImage) {
+		this.coverImage = coverImage;
+	}
+	public byte[] getPdfFile() {
+		return pdfFile;
+	}
+	public void setPdfFile(byte[] pdfFile) {
+		this.pdfFile = pdfFile;
+	}
 	
 	
     

@@ -27,8 +27,8 @@ public class BookService {
 
     
     public void saveBooks(BooksEntity book) {
-        book.setAvailableCopies(book.getTotalCopies());
-       
+            System.out.print("entred inside the service ");
+             book.setAvailableCopies(book.getTotalCopies());
              bookRepo.save(book);
 
 
