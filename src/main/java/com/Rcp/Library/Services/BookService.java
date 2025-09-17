@@ -29,7 +29,10 @@ public class BookService {
     	book.setAvailableCopies(book.getTotalCopies());
         bookRepo.save(book);
     }
-    
+    public void saveBooks(BooksEntity book) {
+             bookRepo.save(book);
+
+    }
     
     
     

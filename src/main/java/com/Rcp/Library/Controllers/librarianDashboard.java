@@ -321,7 +321,7 @@ public String addBook(@ModelAttribute("bookDTO") BookDTO bookDTO, Model model) {
     }
 
     // Save book
-    bookService.saveBook(book);
+    bookService.saveBooks(book);
     model.addAttribute("successMessage", "Book added successfully!");
     model.addAttribute("totalBooks", bookrepo.count());
     model.addAttribute("bookDTO", new BookDTO());
