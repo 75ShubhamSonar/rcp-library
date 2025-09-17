@@ -67,7 +67,7 @@ public class BooksEntity {
 		return bookId;
 	}
 	public void setBookId(Long bookId) {
-		bookId = bookId;
+		this.bookId = bookId;
 	}
 	public String getTitle() {
 		return title;

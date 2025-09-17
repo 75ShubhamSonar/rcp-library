@@ -331,6 +331,7 @@ public String addBook(@ModelAttribute("bookDTO") BookDTO bookDTO, Model model) {
     int currentMonth = now.getMonthValue();
     int currentYear = now.getYear();
 
+    
     long booksThisMonth = bookrepo.findAll().stream()
             .filter(b -> b.getDate() != null) // correct object
             .filter(b -> b.getDate().getMonthValue() == currentMonth &&
