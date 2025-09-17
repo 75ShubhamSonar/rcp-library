@@ -16,7 +16,7 @@ public class BooksEntity {
      @Id
      @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long  bookId;
-	private Long isbn;
+    private String isbn;
 	private String title;
     private String author;
     private String category;
@@ -81,10 +81,10 @@ public class BooksEntity {
 	public void setAuthor(String author) {
 		this.author = author;
 	}
-	public Long getIsbn() {
+	public String getIsbn() {
 		return isbn;
 	}
-	public void setIsbn(Long isbn) {
+	public void setIsbn(String isbn) {
 		this.isbn = isbn;
 	}
 	public String getCategory() {

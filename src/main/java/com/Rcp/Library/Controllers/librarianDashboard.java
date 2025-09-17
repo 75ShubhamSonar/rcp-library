@@ -305,7 +305,7 @@ public String addBook(@ModelAttribute("bookDTO") BookDTO bookDTO, Model model) {
     book.setTotalCopies(bookDTO.getTotalCopies());
     book.setDate(LocalDate.now());
 
-    System.out.print"Cover image bytes length: {}", bookDTO.getCoverImage().getSize());
+  
 
     try {
         // ✅ cover image as byte[]

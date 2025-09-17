@@ -4,7 +4,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 public class BookDTO {
 
-    private Long isbn;
+    private String isbn;
     private String title;
     private String author;
     private String category;
@@ -13,10 +13,10 @@ public class BookDTO {
 
     private MultipartFile coverImage;
     private MultipartFile pdfFile;
-	public Long getIsbn() {
+	public String getIsbn() {
 		return isbn;
 	}
-	public void setIsbn(Long isbn) {
+	public void setIsbn(String isbn) {
 		this.isbn = isbn;
 	}
 	public String getTitle() {
