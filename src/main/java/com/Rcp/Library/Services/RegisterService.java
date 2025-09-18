@@ -32,8 +32,8 @@ public class RegisterService {
         // Role logic
         if ("librarian".equalsIgnoreCase(registerEntity.getRole())) {
         	
-        	 String adminPassword = loginrepo.findAdminPassword();
-        	   
+        	 //String adminPassword = loginrepo.findAdminPassword();
+        	   String adminPassword="rcplibrary@12345";
             if (! adminPassword.equals(registerEntity.getAdminPassword())) {
                 return "Invalid Admin Password for librarian registration.";
             }
