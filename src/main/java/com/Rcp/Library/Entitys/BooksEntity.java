@@ -33,11 +33,11 @@ public class BooksEntity {
     private boolean deleted = false;
   
     @Lob
-    @Column(name = "cover_image")
+    @Column(name = "cover_image" , columnDefinition = "bytea")
     private byte[] coverImage;
 
     @Lob
-    @Column(name = "pdf_file" )
+    @Column(name = "pdf_file" , columnDefinition = "bytea")
     private byte[] pdfFile;
 
     
