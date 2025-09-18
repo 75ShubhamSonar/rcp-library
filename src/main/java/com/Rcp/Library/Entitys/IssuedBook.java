@@ -21,9 +21,7 @@ public class IssuedBook {
     @JoinColumn(name = "book_id")
     private BooksEntity book;
 
-   // private LocalDate issueDate;
-    //private LocalDate dueDate;
-    //private LocalDate returnDate;
+   
     private LocalDateTime issueDate;
     private LocalDateTime dueDate;
     private LocalDateTime returnDate;
@@ -40,10 +38,7 @@ public class IssuedBook {
     public void setStudent(loginEntity student) { this.student = student; }
     public BooksEntity getBook() { return book; }
     public void setBook(BooksEntity book) { this.book = book; }
-  //  public LocalDate getIssueDate() { return issueDate; }
-  //  public void setIssueDate(LocalDate issueDate) { this.issueDate = issueDate; }
-   // public LocalDate getDueDate() { return dueDate; }
-   // public void setDueDate(LocalDate dueDate) { this.dueDate = dueDate; }
+  
     public void setIssueDate(LocalDateTime issueDate) {
 		this.issueDate = issueDate;
 	}
@@ -55,8 +50,6 @@ public class IssuedBook {
 	}
     
     
-   // public LocalDate getReturnDate() { return returnDate; }
-   // public void setReturnDate(LocalDate returnDate) { this.returnDate = returnDate; }
     public LocalDateTime getReturnDate() { return returnDate; }
      public LocalDateTime getIssueDate() {
 		return issueDate;

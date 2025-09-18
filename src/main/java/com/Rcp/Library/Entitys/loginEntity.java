@@ -10,27 +10,24 @@ import jakarta.persistence.Id;
 
 @Entity
 public class loginEntity {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-	private long id ;
-    @Column(name="EMAIL")
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private long id;
+	@Column(name = "EMAIL")
 	private String email;
-    
-    @Column(name="PASSWORD")
+
+	@Column(name = "PASSWORD")
 	private String password;
 
-    @Column(name="ROLE")
+	@Column(name = "ROLE")
 	private String role;
-    
-    @Column(name="NAME")
-    private String name;
-    
-    @Column(name="DATE")
-    private LocalDate date;
-    
-    
-    
-	
+
+	@Column(name = "NAME")
+	private String name;
+
+	@Column(name = "DATE")
+	private LocalDate date;
+
 	public String getName() {
 		return name;
 	}
@@ -79,6 +76,4 @@ public class loginEntity {
 		this.date = date;
 	}
 
-	
-	
 }

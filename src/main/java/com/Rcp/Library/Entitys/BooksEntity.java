@@ -11,139 +11,123 @@ import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="Books")
+@Table(name = "Books")
 public class BooksEntity {
-     @Id
-     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long  bookId;
-    private String isbn;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long bookId;
+	private String isbn;
 	private String title;
-    private String author;
-    private String category;
-    private Long totalCopies;
-    private Long  availableCopies;
-    private String description;
-    private LocalDate date;
-    
-    
-    
-    
-    
-    @Column(nullable = false)
-    private boolean deleted = false;
-  
-    
-    @Column(name = "cover_image" , columnDefinition = "bytea")
-    private byte[] coverImage;
+	private String author;
+	private String category;
+	private Long totalCopies;
+	private Long availableCopies;
+	private String description;
+	private LocalDate date;
 
-    
-    @Column(name = "pdf_file" , columnDefinition = "bytea")
-    private byte[] pdfFile;
+	@Column(nullable = false)
+	private boolean deleted = false;
 
-    
-    
-    
-    
-    
-    
+	@Column(name = "cover_image", columnDefinition = "bytea")
+	private byte[] coverImage;
 
-	
-	
-	
-	
-	
+	@Column(name = "pdf_file", columnDefinition = "bytea")
+	private byte[] pdfFile;
+
 	public Long getBookId() {
 		return bookId;
 	}
+
 	public void setBookId(Long bookId) {
 		this.bookId = bookId;
 	}
+
 	public String getTitle() {
 		return title;
 	}
+
 	public void setTitle(String title) {
 		this.title = title;
 	}
+
 	public String getAuthor() {
 		return author;
 	}
+
 	public void setAuthor(String author) {
 		this.author = author;
 	}
+
 	public String getIsbn() {
 		return isbn;
 	}
+
 	public void setIsbn(String isbn) {
 		this.isbn = isbn;
 	}
+
 	public String getCategory() {
 		return category;
 	}
+
 	public void setCategory(String category) {
 		this.category = category;
 	}
+
 	public Long getTotalCopies() {
 		return totalCopies;
 	}
+
 	public void setTotalCopies(Long totalCopies) {
 		this.totalCopies = totalCopies;
 	}
+
 	public String getDescription() {
 		return description;
 	}
+
 	public void setDescription(String description) {
 		this.description = description;
 	}
+
 	public LocalDate getDate() {
 		return date;
 	}
+
 	public void setDate(LocalDate date) {
 		this.date = date;
 	}
+
 	public Long getAvailableCopies() {
 		return availableCopies;
 	}
+
 	public void setAvailableCopies(Long availableCopies) {
 		this.availableCopies = availableCopies;
 	}
+
 	public boolean isDeleted() {
 		return deleted;
 	}
+
 	public void setDeleted(boolean deleted) {
 		this.deleted = deleted;
 	}
-	
+
 	public byte[] getCoverImage() {
 		return coverImage;
 	}
+
 	public void setCoverImage(byte[] coverImage) {
 		this.coverImage = coverImage;
 	}
+
 	public byte[] getPdfFile() {
 		return pdfFile;
 	}
+
 	public void setPdfFile(byte[] pdfFile) {
 		this.pdfFile = pdfFile;
 	}
-	
-	
-    
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	
-    
-    
-
