@@ -313,12 +313,7 @@ public String addBook(@ModelAttribute("bookDTO") BookDTO bookDTO, Model model) {
         // ✅ cover image as byte[]
         if (bookDTO.getCoverImage() != null && !bookDTO.getCoverImage().isEmpty()) {
             book.setCoverImage(bookDTO.getCoverImage().getBytes());
-        }else {
-        // ✅ Load default image from resources
-        ClassPathResource defaultImage = new ClassPathResource("static\\default.jpg");
-        byte[] defaultBytes = Files.readAllBytes(defaultImage.getFile().toPath());
-        book.setCoverImage(defaultBytes);
-    }
+        }
 
         // ✅ pdf file as byte[]
         if (bookDTO.getPdfFile() != null && !bookDTO.getPdfFile().isEmpty()) {
