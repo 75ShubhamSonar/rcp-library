@@ -319,6 +319,7 @@ public String addBook(@ModelAttribute("bookDTO") BookDTO bookDTO, Model model) {
         if (bookDTO.getPdfFile() != null && !bookDTO.getPdfFile().isEmpty()) {
             book.setPdfFile(bookDTO.getPdfFile().getBytes());
         }
+        
     } catch (IOException e) {
         model.addAttribute("errorMessage", "Error processing file upload: " + e.getMessage());
         return "librarianDashboard/index";
