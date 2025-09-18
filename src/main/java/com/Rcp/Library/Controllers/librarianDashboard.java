@@ -297,7 +297,7 @@ public String searchBooks(@RequestParam(value = "query", required = false) Strin
 @PostMapping("/books/add")
 public String addBook(@ModelAttribute("bookDTO") BookDTO bookDTO, Model model) {
     BooksEntity book = new BooksEntity();
-
+try {
     // Set simple fields
     book.setIsbn(bookDTO.getIsbn());
     book.setTitle(bookDTO.getTitle());
@@ -309,16 +309,26 @@ public String addBook(@ModelAttribute("bookDTO") BookDTO bookDTO, Model model) {
 
   
 
-    try {
+    
         // ✅ cover image as byte[]
-        if (bookDTO.getCoverImage() != null && !bookDTO.getCoverImage().isEmpty()) {
-            book.setCoverImage(bookDTO.getCoverImage().getBytes());
-        }
+        // if (bookDTO.getCoverImage() != null && !bookDTO.getCoverImage().isEmpty()) {
+        //     book.setCoverImage(bookDTO.getCoverImage().getBytes());
+        // }
 
-        // ✅ pdf file as byte[]
-        if (bookDTO.getPdfFile() != null && !bookDTO.getPdfFile().isEmpty()) {
-            book.setPdfFile(bookDTO.getPdfFile().getBytes());
-        }
+        // // ✅ pdf file as byte[]
+        // if (bookDTO.getPdfFile() != null && !bookDTO.getPdfFile().isEmpty()) {
+        //     book.setPdfFile(bookDTO.getPdfFile().getBytes());
+        // }
+        
+        MultipartFile coverFile = bookDTO.getCoverImage();
+            if (coverFile != null && !coverFile.isEmpty()) {
+                book.setCoverImage(coverFile.getBytes());
+            }
+            MultipartFile pdfFile = bookDTO.getPdfFile();
+            if (pdfFile != null && !pdfFile.isEmpty()) {
+                book.setPdfFile(pdfFile.getBytes());
+            }
+             bookService.saveBooks(book);
         
     } catch (IOException e) {
         model.addAttribute("errorMessage", "Error processing file upload: " + e.getMessage());
@@ -326,7 +336,7 @@ public String addBook(@ModelAttribute("bookDTO") BookDTO bookDTO, Model model) {
     }
 
     // Save book
-    bookService.saveBooks(book);
+    //bookService.saveBooks(book);
     model.addAttribute("successMessage", "Book added successfully!");
     model.addAttribute("totalBooks", bookrepo.count());
     model.addAttribute("bookDTO", new BookDTO());
