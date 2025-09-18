@@ -13,6 +13,9 @@ public class BookDTO {
 
     private MultipartFile coverImage;
     private MultipartFile pdfFile;
+
+
+	
 	public String getIsbn() {
 		return isbn;
 	}

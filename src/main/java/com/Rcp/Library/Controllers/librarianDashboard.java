@@ -1,6 +1,7 @@
 package com.Rcp.Library.Controllers;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -12,6 +13,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -311,7 +313,12 @@ public String addBook(@ModelAttribute("bookDTO") BookDTO bookDTO, Model model) {
         // ✅ cover image as byte[]
         if (bookDTO.getCoverImage() != null && !bookDTO.getCoverImage().isEmpty()) {
             book.setCoverImage(bookDTO.getCoverImage().getBytes());
-        }
+        }else {
+        // ✅ Load default image from resources
+        ClassPathResource defaultImage = new ClassPathResource("static\\default.jpg");
+        byte[] defaultBytes = Files.readAllBytes(defaultImage.getFile().toPath());
+        book.setCoverImage(defaultBytes);
+    }
 
         // ✅ pdf file as byte[]
         if (bookDTO.getPdfFile() != null && !bookDTO.getPdfFile().isEmpty()) {
