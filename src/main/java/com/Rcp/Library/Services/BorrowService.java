@@ -55,7 +55,7 @@ public class BorrowService {
        // ib.setDueDate(LocalDate.now().plusDays(7)); // 7-day rule
         LocalDateTime now = LocalDateTime.now();
         ib.setIssueDate(now);
-        ib.setDueDate(now.plusHours(1)); // Book is due in 1 hour
+        ib.setDueDate(now.plusHours(168)); // Book is due in 1 hour
        // ib.setDueDate(now.plusMinutes(3));
         
         
