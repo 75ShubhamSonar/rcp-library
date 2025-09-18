@@ -310,25 +310,17 @@ try {
   
 
     
-        // ✅ cover image as byte[]
-        // if (bookDTO.getCoverImage() != null && !bookDTO.getCoverImage().isEmpty()) {
-        //     book.setCoverImage(bookDTO.getCoverImage().getBytes());
-        // }
+        ✅ cover image as byte[]
+        if (bookDTO.getCoverImage() != null && !bookDTO.getCoverImage().isEmpty()) {
+            book.setCoverImage(bookDTO.getCoverImage().getBytes());
+        }
 
-        // // ✅ pdf file as byte[]
-        // if (bookDTO.getPdfFile() != null && !bookDTO.getPdfFile().isEmpty()) {
-        //     book.setPdfFile(bookDTO.getPdfFile().getBytes());
-        // }
+        // ✅ pdf file as byte[]
+        if (bookDTO.getPdfFile() != null && !bookDTO.getPdfFile().isEmpty()) {
+            book.setPdfFile(bookDTO.getPdfFile().getBytes());
+        }
         
-        MultipartFile coverFile = bookDTO.getCoverImage();
-            if (coverFile != null && !coverFile.isEmpty()) {
-                book.setCoverImage(coverFile.getBytes());
-            }
-            MultipartFile pdfFile = bookDTO.getPdfFile();
-            if (pdfFile != null && !pdfFile.isEmpty()) {
-                book.setPdfFile(pdfFile.getBytes());
-            }
-             bookService.saveBooks(book);
+        
         
     } catch (IOException e) {
         model.addAttribute("errorMessage", "Error processing file upload: " + e.getMessage());
@@ -336,7 +328,7 @@ try {
     }
 
     // Save book
-    //bookService.saveBooks(book);
+    bookService.saveBooks(book);
     model.addAttribute("successMessage", "Book added successfully!");
     model.addAttribute("totalBooks", bookrepo.count());
     model.addAttribute("bookDTO", new BookDTO());
