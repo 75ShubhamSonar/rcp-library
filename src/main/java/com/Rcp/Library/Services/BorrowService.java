@@ -58,8 +58,7 @@ public class BorrowService {
         ib.setDueDate(now.plusHours(168)); // Book is due in 1 hour
        // ib.setDueDate(now.plusMinutes(3));
         
-        
-        
+                
         ib.setReturned(false);
         ib.setRenewCount(0);
 
